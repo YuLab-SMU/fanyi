@@ -1,3 +1,7 @@
+# fanyi 0.1.1.005
+
++ treat `NA` translation results as failures in `.translate()` (retry, then empty string) so `translate_ggplot()` no longer produces an extra missing break (2026-12-08, Mon)
+
 # fanyi 0.1.1.004
 
 + restructure README: one credential table, one model-alias table, LLM key precedence, troubleshooting, and ggplot/geom_text guidance inside the Examples section (2026-12-08, Mon)

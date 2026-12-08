@@ -1,6 +1,6 @@
 Package: fanyi
 Title: Translate Words or Sentences via Online Translators
-Version: 0.1.1.004
+Version: 0.1.1.005
 Authors@R: c(
        person("Guangchuang", "Yu", 
               email = "guangchuangyu@gmail.com", 
@@ -37,6 +37,7 @@ Imports:
   uuid,
   yulab.utils (>= 0.1.6)
 Suggests:
+  ggplot2,
   testthat (>= 3.0.0),
   withr
 ByteCompile: true

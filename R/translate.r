@@ -260,18 +260,22 @@ standardize_source <- function(source) {
 .translate <- function(x, .fun, from = 'en', to = 'zh') {
     resp <- .fun(x, from = from, to = to)
     res <- get_translate_text(resp)
+    invalid <- is.null(res) || length(res) == 0L || anyNA(res)
 
     cnt <- 1
-    while (is.null(res) && cnt < 5) {
+    while (invalid && cnt < 5) {
         Sys.sleep(1)
         resp <- .fun(x, from = from, to = to)
         res <- get_translate_text(resp)
-        cnt <- cnt + 1        
+        invalid <- is.null(res) || length(res) == 0L || anyNA(res)
+        cnt <- cnt + 1
     }
-    
-    if (is.null(res)) {
+
+    if (is.null(res) || length(res) == 0L) {
         res <- ""
-    }  
+    } else if (anyNA(res)) {
+        res[is.na(res)] <- ""
+    }
 
     return(res)
 }
