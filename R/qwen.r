@@ -9,52 +9,14 @@ qwen_translate <- function(x, from = 'en', to = 'zh') {
 #' @method get_translate_text qwen
 #' @export
 get_translate_text.qwen <- function(response) {
-  response
+  as.character(response)
 }
 
-##' @importFrom httr2 request
-##' @importFrom httr2 req_headers
-##' @importFrom httr2 req_body_raw
-##' @importFrom httr2 req_method
-##' @importFrom jsonlite toJSON
-##' @importFrom jsonlite unbox
-##' @importFrom SSEparser SSEparser
-##' @importFrom SSEparser parse_sse
-##' @importFrom openssl sha2
-##' @importFrom purrr map
 .qwen_query <- function(prompt, model = NULL, api_key = NULL, max_tokens = 4096, ...) {
-  .key_info <- get_translate_appkey('qwen')
-  
-  if (is.null(model)) {
-    user_model <- .key_info$user_model
-    if (is.null(user_model)) user_model <- "qwen-turbo"
-  } else {
-    user_model <- model
-  }
-  
-  if (is.null(api_key)) {
-      api_key <- .key_info$key
-  }
-  
-  if (is.null(api_key)) stop("API key for qwen is missing.")
-
-  url <- "https://dashscope.aliyuncs.com/api/v1/services/aigc/text-generation/generation"
-  
-  headers <- c("Content-Type"= "application/json",
-                  "Authorization"= paste("Bearer", api_key))
-  
-  body <- list(input = list(messages = prompt),
-               model = user_model,
-               parameters = list(result_format = "message", max_tokens = max_tokens))
-  body_json <- jsonlite::toJSON(body, auto_unbox = TRUE)
-  
-  req <- httr2::request(url) |>
-    httr2::req_headers(!!!headers) |>
-    httr2::req_body_raw(body_json) |>
-    httr2::req_perform()
-
-  res_temp <- req |> resp_body_json()
-  return(res_temp$output$choices[[1]]$message$content)
+  .key_info <- .get_translate_appkey('qwen') %||% list()
+  model <- model %||% .key_info$user_model %||% "qwen3.8-flash"
+  .fanyi_llm_generate(prompt, model = model, api_key = api_key,
+                      max_tokens = max_tokens, ...)
 }
 
 .qwen_translate_query <- function(x, from = 'en', to = 'zh') {
@@ -68,10 +30,9 @@ get_translate_text.qwen <- function(response) {
   to   <- .lang_map(to)  
   .prefix <- sprintf("Translate into %s", to)
   prompt <- .qwen_prompt_translate(x, prefix = .prefix, role = 'user')
-  message <- list(messages = prompt)
   parser <- .qwen_query(prompt)
 
-  return(parser)
+  structure(parser, class = "qwen")
   # res <- paste(sapply(parser$events, \(x) x[["data"]]), collapse = '')
   #res <- .get_qwen_data(parser, sep)
   #structure(res, class = "qwen")
@@ -79,8 +40,7 @@ get_translate_text.qwen <- function(response) {
 
 .qwen_summarize_query <- function(x) {
   prompt <- .qwen_prompt_summarize(x, role = 'user')
-  parser <- .qwen_query(prompt)
-  .get_qwen_data(parser)
+  .qwen_query(prompt)
 }
 
 .qwen_prompt_summarize <- function(x, prefix = "Summarize the sentences", role = 'user') {
@@ -105,19 +65,4 @@ get_translate_text.qwen <- function(response) {
   }
 
   list(content = content, role = role)
-}
-
-.get_qwen_data <- function(parser, sep = ' ') {
-  y <- sapply(parser$events, function(x) {
-       i <- rev(which(names(x) == "data"))[1] ## sometimes there are several items named with 'data', get the last one
-       if (is.na(i)) return("")
-       x[[i]]
-  })
-  y <- y[y != ""]
-  res <- paste(y, collapse = sep) |>
-    gsub("\\s+([,\\.])", "\\1", x = _) |> # remove empty space preceeding with punctuation marks
-    sub("^\"\\s*", "", x = _) |> # remove quote marks
-    sub("\\s*\"$", "", x = _)
-
-  return(res) 
 }

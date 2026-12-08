@@ -1,0 +1,119 @@
+#' @importFrom aisdk create_openai generate_text
+NULL
+
+`%||%` <- function(x, y) if (is.null(x)) y else x
+
+.fanyi_glm_token <- function(key) {
+    token <- unlist(strsplit(key, "[.]", fixed = FALSE))
+    if (length(token) < 2L) {
+        stop("Invalid ChatGLM API key: expected '<id>.<secret>'.", call. = FALSE)
+    }
+
+    time_stamp <- trunc(as.numeric(Sys.time()) * 1e3)
+    header <- list(alg = "HS256", sign_type = "SIGN")
+    payload <- list(api_key = token[1],
+                    exp = time_stamp + 6e4,
+                    timestamp = time_stamp)
+    base64url <- function(x) {
+        sub("=+$", "", chartr("+/", "-_", openssl::base64_encode(x)))
+    }
+    encoded_header <- base64url(jsonlite::toJSON(header, auto_unbox = TRUE))
+    encoded_payload <- base64url(jsonlite::toJSON(payload, auto_unbox = TRUE))
+    signature <- base64url(openssl::sha2(
+        charToRaw(paste(encoded_header, encoded_payload, sep = ".")),
+        key = token[2], size = 256
+    ))
+    paste(encoded_header, encoded_payload, signature, sep = ".")
+}
+
+.fanyi_llm_specs <- list(
+    dsk = list(pattern = "^deepseek",
+               base_url = "https://api.deepseek.com/v1",
+               env_var = "DEEPSEEK_API_KEY",
+               default_model = "deepseek-flash",
+               max_tokens = 4096),
+    qwen = list(pattern = "^(qwen|qwq)",
+                base_url = "https://dashscope.aliyuncs.com/compatible-mode/v1",
+                env_var = "DASHSCOPE_API_KEY",
+                default_model = "qwen3.8-flash",
+                max_tokens = 4096),
+    chatglm = list(pattern = "^glm-",
+                   base_url = "https://open.bigmodel.cn/api/paas/v4",
+                   env_var = "ZHIPU_API_KEY",
+                   default_model = "glm-4.7-flash",
+                   max_tokens = NULL,
+                   auth = .fanyi_glm_token)
+)
+
+.fanyi_llm_spec <- function(model) {
+    if (!is.character(model) || length(model) != 1L) return(NULL)
+    for (source in names(.fanyi_llm_specs)) {
+        spec <- .fanyi_llm_specs[[source]]
+        if (identical(model, source) || grepl(spec$pattern, model, ignore.case = TRUE)) {
+            return(list(source = source, spec = spec))
+        }
+    }
+    NULL
+}
+
+.fanyi_llm_key <- function(source, api_key = NULL) {
+    if (!is.null(api_key) && nzchar(api_key)) return(api_key)
+
+    old <- .get_translate_appkey(source)
+    if (!is.null(old) && !is.null(old$key) && nzchar(old$key)) return(old$key)
+
+    env_var <- .fanyi_llm_specs[[source]]$env_var
+    env_key <- Sys.getenv(env_var, unset = "")
+    if (nzchar(env_key)) return(env_key)
+
+    stop(sprintf(paste0("API key for %s is missing. Set it with ",
+                        "set_translate_option(source = '%s', key = ...) ",
+                        "or the %s environment variable."),
+                 source, source, env_var), call. = FALSE)
+}
+
+.fanyi_as_messages <- function(x) {
+    if (is.list(x) && length(x) > 0L &&
+        all(vapply(x, function(m) {
+            is.list(m) && !is.null(m$role) && !is.null(m$content)
+        }, logical(1)))) {
+        return(x)
+    }
+    list(list(role = "user", content = as.character(x)))
+}
+
+#' General LLM call powered by aisdk
+#'
+#' `model` may be an aisdk language model object, a `provider:model` ID
+#' understood by aisdk, or one of the built-in short names (DeepSeek, Qwen,
+#' ChatGLM). The three `*_translate()` functions are thin wrappers around it.
+#'
+#' @param messages Prompt text or a list of role/content messages.
+#' @param model Model object, `provider:model` ID, or built-in short name.
+#' @param api_key Explicit key; takes precedence over `set_translate_option()`
+#'   and then the provider's environment variable.
+#' @param max_tokens Maximum output tokens.
+#' @param ... Further arguments passed to [aisdk::generate_text()].
+#' @return Generated text.
+#' @keywords internal
+.fanyi_llm_generate <- function(messages, model, api_key = NULL,
+                                max_tokens = NULL, ...) {
+    messages <- .fanyi_as_messages(messages)
+    info <- .fanyi_llm_spec(model)
+
+    if (is.null(info)) {
+        return(generate_text(model = model, prompt = messages,
+                             max_tokens = max_tokens, ...)$text)
+    }
+
+    spec <- info$spec
+    key <- .fanyi_llm_key(info$source, api_key)
+    auth <- spec$auth %||% identity
+    provider <- create_openai(base_url = spec$base_url, api_key = auth(key))
+    model_id <- if (identical(model, info$source)) spec$default_model else model
+
+    generate_text(model = provider$language_model(model_id),
+                  prompt = messages,
+                  max_tokens = max_tokens %||% spec$max_tokens,
+                  ...)$text
+}

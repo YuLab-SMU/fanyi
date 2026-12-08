@@ -9,72 +9,15 @@ chatglm_translate <- function(x, from = 'en', to = 'zh') {
 #' @method get_translate_text chatglm
 #' @export
 get_translate_text.chatglm <- function(response) {
-  response
+  as.character(response)
 }
 
-##' @importFrom httr2 request
-##' @importFrom httr2 req_headers
-##' @importFrom httr2 req_body_raw
-##' @importFrom httr2 req_method
-##' @importFrom jsonlite toJSON
-##' @importFrom jsonlite unbox
-##' @importFrom SSEparser SSEparser
-##' @importFrom SSEparser parse_sse
-##' @importFrom openssl sha2
-##' @importFrom purrr map
 #for help, visit: https://open.bigmodel.cn/dev/api#nosdk
 .chatglm_query <- function(prompt, model = NULL, api_key = NULL, max_tokens = NULL, ...) {
-  .key_info <- get_translate_appkey('chatglm')
-  # Don't know how to get model parameter from user input, need help#
-  #user_model <- .key_info$user_model
-  user_model <- "glm-4"
-  # If api_key is provided, use it instead of the one from settings
-  key_to_use <- if (!is.null(api_key)) api_key else .key_info$key
-  if (is.null(key_to_use)) stop("API key for chatglm is missing.")
-  url <- "https://open.bigmodel.cn/api/paas/v4/chat/completions"
-  header <- list("alg" = "HS256",
-                 "sign_type" = "SIGN")
-  .token <- unlist(strsplit(key_to_use, split= "[.]"))
-  id     <- .token[1]
-  secret <- .token[2]
-
-  timeStamp <- trunc(as.numeric(Sys.time()) * 1e3)
-  payload <- list("api_key" = id,
-                  "exp" = as.numeric(timeStamp) + (1e3 * 60),
-                  "timestamp" = timeStamp)
-  ### partial jwt implementation of r-lib/jose
-  base64url_encode <- (\(x) sub("=+$", 
-                                "", 
-                                chartr('+/', 
-                                       '-_', 
-                                       openssl::base64_encode(x))))
-  token <- base64url_encode(openssl::sha2(charToRaw(paste(base64url_encode(jsonlite::toJSON(header,  auto_unbox = TRUE)),
-                                                          base64url_encode(jsonlite::toJSON(payload, auto_unbox = TRUE)),
-                                                          sep = ".")
-                                                    ),
-                                          key = secret,
-                                          size = 256))
-  
-  auth_header <- paste(base64url_encode(jsonlite::toJSON(header,  auto_unbox = TRUE)),
-                       base64url_encode(jsonlite::toJSON(payload, auto_unbox = TRUE)),
-                       token,
-                       sep = ".")
-
-  body <- list("messages" = prompt,
-               "model"    = user_model,
-               "stream"   = "false"
-              )
-  body_json <- jsonlite::toJSON(body, auto_unbox = TRUE)
-  headers <- list("Content-Type" = "application/json",
-                  "Authorization"= auth_header)
-  
-  req <- httr2::request(url) |>
-    httr2::req_headers(!!!headers) |>
-    httr2::req_body_raw(body_json) |>
-    httr2::req_perform()
-
-  res_temp <- req |> resp_body_json()
-  return(res_temp$choices[[1]]$message$content)
+  .key_info <- .get_translate_appkey('chatglm') %||% list()
+  model <- model %||% .key_info$user_model %||% "glm-4.7-flash"
+  .fanyi_llm_generate(prompt, model = model, api_key = api_key,
+                      max_tokens = max_tokens, ...)
 }
 
 .chatglm_translate_query <- function(x, from = 'en', to = 'zh') {

@@ -9,11 +9,13 @@ chat_request(x, model = "deepseek-chat", api_key = NULL, ...)
 \arguments{
 \item{x}{query sentences or prompt}
 
-\item{model}{model name (e.g., 'deepseek-chat', 'glm-4', 'qwen-turbo')}
+\item{model}{an aisdk language model object, a \code{provider:model} ID, or a
+built-in short name (e.g., 'deepseek-chat', 'glm-4', 'qwen-turbo')}
 
-\item{api_key}{API key (optional if set via set_translate_option)}
+\item{api_key}{API key (optional if set via set_translate_option or an
+environment variable understood by aisdk)}
 
-\item{...}{additional parameters}
+\item{...}{additional parameters passed to aisdk}
 }
 \value{
 response text

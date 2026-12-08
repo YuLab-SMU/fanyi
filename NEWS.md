@@ -1,3 +1,10 @@
+# fanyi 0.1.1.004
+
++ restructure README: one credential table, one model-alias table, LLM key precedence, troubleshooting, and ggplot/geom_text guidance inside the Examples section (2026-12-08, Mon)
++ update LLM defaults to current models (`deepseek-flash`, `qwen3.8-flash`, `glm-4.7-flash`) and fix `user_model` for DeepSeek; accept raw model IDs and short aliases (2026-12-08, Mon)
++ expand `.lang_map()` with common two-/three-letter language codes and pass unknown codes through (2026-12-08, Mon)
++ route all LLM calls through `aisdk::generate_text()`, with `chat_request()` as the general model entry point and DeepSeek/Qwen/ChatGLM as built-in special cases; keys still come from `set_translate_option()` first, then aisdk provider environment variables (2026-12-08, Mon)
+
 # fanyi 0.1.1
 
 + fixed API key passing in `chat_request()` and `.deepseek_query_messages()`: allow passing `api_key` directly without needing to set via `set_translate_option()` (2026-01-26, Mon)

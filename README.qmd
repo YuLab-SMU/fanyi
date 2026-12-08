@@ -5,7 +5,7 @@ format:
     default-image-extension: ""
 ---
 
-<!-- README.md is generated from README.Rmd. Please edit that file -->
+<!-- README.md is generated from README.qmd. Please edit that file -->
 
 
 
@@ -22,7 +22,7 @@ cat(packageDescription('fanyi')$Description)
 
 To cite fanyi in publications use:
 
-+ D Wang, G Chen, L Li, S Wen, Z Xie, X Luo, L Zhan, S Xu, J Li, R Wang, Q Wang<sup>\*</sup>, __G Yu__<sup>\*</sup>. [Reducing language barriers, promoting information absorption, and communication using *fanyi*](https://journals.lww.com/cmj/fulltext/2024/08200/reducing_language_barriers,_promoting_information.7.aspx). __*Chinese Medical Journal*__. 2024, 137(16):1950-1956.
++ D Wang, G Chen, L Li, S Wen, Z Xie, X Luo, L Zhan, S Xu, J Li, R Wang, Q Wang<sup>\*</sup>, __G Yu__<sup>\*</sup>. [Reducing language barriers, promoting information absorption, and communication using *fanyi*](https://journals.lww.com/cmj/fulltext/2024/08200/reducing_language_barriers,_promoting_information.7.aspx). __*Chinese Medical Journal*__. 2024, 137(16):1950-1956. [doi: 10.1097/CM9.0000000000003242](https://doi.org/10.1097/CM9.0000000000003242).
 
 ## :writing_hand: Authors
 
@@ -49,105 +49,101 @@ Or the development version from github:
 yulab.utils::install_zip_gh("YuLab-SMU/fanyi")
 ```
 
-## :beginner: Usages
+## :beginner: Usage
 
-### To switch between different online translators:
+### Choosing a source
 
-You should use `set_translate_source()` to set the default translator used in `translate()`.
+Use `set_translate_source()` to set the default translator used by `translate()`,
+or call a specific function such as `baidu_translate()` or `dsk_translate()`.
+Source aliases are accepted: `deepseek` → `dsk`, and `volc` / `huoshan` /
+`bytedance` → `volcengine`.
 
-Alternatively, you can call specific functions to use a specific translator (e.g., `baidu_translate()`, `bing_translate()`, `youdao_translate()`, etc.).
+| `source` | Type | Credentials | Where to get them |
+|---|---|---|---|
+| `baidu` | translation API | `appid` + `key` | <https://fanyi-api.baidu.com/manage/developer> |
+| `bing` | Azure Translator | `key` + `region` | <https://portal.azure.com/> |
+| `youdao` | 有道智云 | `appid` + `key` | <https://ai.youdao.com/> |
+| `volcengine` | 火山机器翻译 | `appid` + `key` | <https://www.volcengine.com/> |
+| `caiyun` | 彩云小译 | `key` (token) | <https://platform.caiyunapp.com/login> |
+| `tencent` | 腾讯机器翻译 | `appid` (SecretId) + `key` (SecretKey) | <https://console.cloud.tencent.com/tmt> |
+| `chatglm` | LLM | `key` | <https://open.bigmodel.cn/usercenter/apikeys> |
+| `dsk` | LLM | `key` | <https://platform.deepseek.com/api_keys> |
+| `qwen` | LLM | `key` | <https://dashscope.console.aliyun.com/> |
 
+### Configuring credentials
 
-### To use `baidu` translate:
+Set the credentials once per session:
 
-1. go to <https://fanyi-api.baidu.com/manage/developer> and register as an individual developer
-2. enable `通用文本翻译API` service
-3. get `appid` and `key` (密钥) 
-4. set `appid` and `key` with `source = "baidu"` using `set_translate_option()`
-5. have fun with `baidu_translate()` 
+```r
+set_translate_option(source = "<source>", appid = "<appid>", key = "<key>")
+```
 
-### To use `bing` translate:
+Provider-specific notes:
 
-1. register a free Azure account
-2. enable `Azure AI services | Translator` from <https://portal.azure.com/>
-3. create a translation service with free tier pricing version (you need a visa/master card to complete registration and will not be charged until you exceed 2 million characters monthly)
-4. get your `key` and `region`
-5. set `key` and `region` with `source = "bing"` using `set_translate_option()`
-6. have fun with `bing_translate()`
++ **baidu**: enable `通用文本翻译API` on the developer console.
++ **bing**: `region` comes from your Azure resource; the free tier requires a
+  visa/master card at signup (no charge below 2M characters/month).
++ **youdao**: use the `应用ID` as `appid` and `应用秘钥` as `key`; optionally pass
+  a `user_dict` ID from a `术语表` for domain terms.
++ **volcengine**: use a sub-account with `TranslateFullAccess` and
+  `I18nTranslateFullAccess` granted; its AK/SK go to `appid`/`key`.
++ **caiyun**: `from` accepts `zh`/`en`/`ja`/`auto` (default `auto`), `to` accepts
+  `en`/`ja`/`zh`.
++ **tencent**: use a sub-account with `QcloudTMTFullAccess`; SecretId → `appid`,
+  SecretKey → `key`.
++ **chatglm / dsk / qwen**: only `key` is needed; see model aliases below.
 
-### To use `youdao` (有道智云) translate:
+### Model aliases for LLM sources
 
-1. go to <https://ai.youdao.com/> and register an account
-2. click `自然语言翻译服务` and create an app from subsection `文本翻译`
-3. get your `应用ID` as appid, and `应用秘钥` as key
-4. set `appid` and `key` with `source = "youdao"` using `set_translate_option()`
-5. have fun with `youdao_translate()`
-6. (bonus) you can also create `术语表` (dictionary for the terms) as a user-defined dictionary and get the dict id to help you get precise translation in a certain domain.
+`user_model` in `set_translate_option()` accepts these short aliases; raw model
+IDs are also passed through unchanged.
 
-### To use `volcengine` (火山引擎) translate:
+| source | alias | model ID |
+|---|---|---|
+| `dsk` | `default`, `flash`, `dsk_chat`, `dsk_code` | `deepseek-flash` |
+| `dsk` | `pro` | `deepseek-v4-pro` |
+| `qwen` | `default`, `flash`, `turbo` | `qwen3.8-flash` |
+| `qwen` | `plus` | `qwen3.7-plus` |
+| `qwen` | `max` | `qwen3.8-max` |
+| `chatglm` | `default`, `flash` | `glm-4.7-flash` |
+| `chatglm` | `v53` | `glm-5.3-flash` |
+| `chatglm` | `pro` | `glm-5.4` |
 
-1. go to <https://www.volcengine.com/> and register an account
-2. enable `Machine Translation` (`机器翻译`)
-3. get app key 
-    - click `控制台`
-    - click your avatar at the upper-right corner
-    - select `API访问密钥` 
-    - click `新建密钥`
-4. for security concerns, you are highly advised to add a sub-account (新建子用户)
-5. click the subaccount name in `身份管理` - `用户`, and click `permissions` (权限)
-6. in `Global permissions` (全局权限), add the following permissions:
-   "TranslateFullAccess", "I18nTranslateFullAccess"
-7. set `appid` and `key` with `source = "volcengine"` using `set_translate_option()` and
-   have fun with `volcengine_translate()`
+The retired `deepseek-chat` / `deepseek-coder` and GLM-4 series are no longer
+current; update old configurations.
 
-### To use `caiyun` (彩云小译) translate:
+### LLM chat with aisdk
 
-1.  go to <https://platform.caiyunapp.com/login> and register
-2.  login with your account, create a translation app (`创建应用`)
-    choose `翻译` as `接口类型`
-3.  get the token, set it as the `key` with `source = "caiyun"`
-    using `set_translate_option()`
-4.  have fun with `caiyun_translate()`
-5.  caiyun currently supports `from` = {zh(中文), en, ja(日语), auto(自动识别)}
-    and `to` = {en, ja, zh}, default `from` is `auto`
+`chat_request()` is the general LLM entry point. It accepts an aisdk language
+model object, a `provider:model` ID (e.g., `openai:gpt-4o-mini`), or a model ID
+from the table above; `dsk_translate()`, `qwen_translate()` and
+`chatglm_translate()` are thin wrappers around it.
 
-### To use `tencent` (腾讯机器翻译) translate:
+Key resolution order: explicit `api_key` argument → `set_translate_option()`
+→ environment variable (`DEEPSEEK_API_KEY`, `DASHSCOPE_API_KEY`,
+`ZHIPU_API_KEY`; ChatGLM expects the `id.secret` form and signs the JWT locally).
 
-1.  go to <https://console.cloud.tencent.com> and register;
-2.  login with your account, go to <https://console.cloud.tencent.com/tmt>
-    to enable machine translation (启用机器翻译);
-3.  go to <https://console.cloud.tencent.com/cam/user/userType>, create a sub-account,
-    in `Permissions` (权限) - `Permissions policy` (权限策略), search and add `QcloudTMTFullAccess`;
-4.  get your API keys at `API keys` (API 密钥) of the same page in step 3.
-    set `SecretId` as the `appid` and `SecretKey` as `secrets` respectively with `source = "tencent"` using `set_translate_option()`
-5.  have fun with `tencent_translate()`
-6.  for supported languages, visit <https://cloud.tencent.com/document/product/551/15611> for more information.
-
-### To use `chatglm` (智谱清言[ChatGLM](https://arxiv.org/abs/2210.02414)) translate:
-
-1.  go to <https://open.bigmodel.cn> and register;
-2.  login with your account, go to <https://open.bigmodel.cn/usercenter/apikeys> to get your API key;
-3.  set the API key as `key` (no need for setting `appid`) with `source = "chatglm"` using `set_translate_option()`
-4.  have fun with `chatglm_translate()`
-5.  you can also set the model you prefer to use with the option `user_model` when using `set_translate_option()`,
-    currently `user_model` can be set as `glm-4` (by default), `glm-4v`, `glm-3-turbo`.
-
-### To use `DeepSeek` translate:
-
-1.  go to <https://platform.deepseek.com/> and register;
-2.  login with your account, go to <https://platform.deepseek.com/api_keys> to get your API key;
-3.  set the API key as `key` (no need for setting `appid`) with `source = "dsk"` using `set_translate_option()`
-4.  have fun with `dsk_translate()`
-5.  you can also set the model you prefer to use with the option `user_model` when using `set_translate_option()`,
-    currently `user_model` can be set as `deepseek-chat` (by default), `deepseek-coder`.
-
-### Helper functions:
+### Helper functions
 
 + `gene_summary()` retrieves gene information from NCBI.
-+ `translate_ggplot()` translates axis labels of a ggplot graph.
++ `search_gene()` / `symbol2entrez()` map gene symbols to Entrez IDs.
++ `name2sci()` maps common species names to scientific names.
++ `fanyi_has_appkey()` checks whether a source has been configured.
++ `translate_ggplot()` translates axis labels of a ggplot graph (example below).
 + `ydict()` queries words from the Youdao dictionary.
 
 ## :ideograph_advantage: Examples
+
+Language codes for the LLM sources are listed in `.lang_map()` (e.g. `en`, `zh`,
+`ja`/`jp`, `fr`/`fra`, `ko`/`kr`/`kor`, `th`, `ar`/`ara`, and many more); unknown
+codes are passed through as written. The text examples below use `th`, `fra`,
+`kor` and `ara` with non-LLM engines, whose codes follow each provider's own
+documentation.
+
+These examples additionally require `DOSE`, `enrichplot`, `clusterProfiler`,
+`org.Hs.eg.db` and `aplot`; they are not hard dependencies of fanyi.
+
+### Text translation
 
 ```{r include=FALSE}
 options(width = 80)
@@ -155,6 +151,7 @@ library(fanyi)
 library(DOSE)
 library(enrichplot)
 
+```
 ```{r translate, results='asis'}
 library(fanyi)
 
@@ -189,13 +186,32 @@ translate(text, from='zh', to='jp')
 cat(sprintf(">%s", translate(text, from='zh', to='jp')), sep="\n\n")
 ```
 
-
 ```{r eval=FALSE}
 translate(text, from='zh', to='fra')
 ```
 
 ```{r results='asis', echo=FALSE}
 cat(sprintf(">%s", translate(text, from='zh', to='fra')), sep="\n\n")
+```
+
+### ggplot2 graphics
+
+`translate_ggplot(plot, axis = "xy")` translates **axis labels only** (`axis`
+can be `"x"`, `"y"` or `"xy"`); duplicate translations get the original label
+appended in parentheses, and factor levels are preserved. Text drawn inside
+the plot (e.g. a `geom_text()` label) is not an axis label — translate those
+strings with `translate()` first and map the translated vector to the layer:
+
+```{r eval=FALSE}
+library(ggplot2)
+df <- data.frame(x = c(1, 2), y = c(3, 5),
+                 label = c("apple", "banana"))
+df$label_zh <- translate(df$label, from = "en", to = "zh")
+
+p <- ggplot(df, aes(x, y)) +
+  geom_point() +
+  geom_text(aes(label = label_zh))
+p
 ```
 
 ```{r ggplot-fanyi, fig.width=10, fig.height=9}
@@ -211,6 +227,8 @@ p4 <- translate_ggplot(p, axis='y', to='ara')
 aplot::plot_list(English = p, Chinese = p2, 
                 Korean = p3, Arabic = p4, ncol=2)
 ```
+
+### Gene information helpers
 
 ```{r dict}
 ydict("cell")
@@ -255,6 +273,14 @@ translate(res$summary)
 format_print(translate(res$summary))
 ```
 
+## :mag: Troubleshooting
+
++ "API key ... is missing": configure it with `set_translate_option()` or set
+  the provider's environment variable; the old setting takes precedence.
++ Empty or odd output after upgrading: switch away from retired model IDs
+  (`deepseek-chat`, `qwen-turbo`, `glm-4`) using the alias table above.
++ Translation fails only for a language code: check `.lang_map()` for LLM
+  sources, or the provider's language list for classic translation engines.
 
 ## :book: Documents
 

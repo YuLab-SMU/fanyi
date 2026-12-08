@@ -21,7 +21,9 @@ cn2en <- function (x) {
 #' @param source translation engine
 #' @param region this is for bing use only, translation engine location, depends on your Azure service setting
 #' @param user_dict user defined dictionary ID, only used for 'source = "youdao"'
-#' @param user_model selected model used in for 'source = "chatglm"', one of `turbo`, `pro`, `standard` and `lite`
+#' @param user_model model for the LLM sources (`chatglm`, `qwen`, `dsk`); short
+#'     aliases (`default`, `flash`, `plus`, `pro`, `max`, `v53`, `dsk_chat`,
+#'     `dsk_code`) map to current model IDs; raw model IDs are passed through.
 #' @return No return value, called for side effects
 #' @author Guangchuang Yu 
 #' @export
@@ -30,7 +32,7 @@ set_translate_option <- function(appid = NULL, key,
                                  source = "baidu", 
                                  region="southeastasia", 
                                  user_dict=NULL, 
-                                 user_model = 'glm-4') {
+                                 user_model = 'default') {
     source <- standardize_source(source)
 
     set_translate_source(source)
@@ -67,28 +69,37 @@ set_translate_appkey <- function(appid=NULL , key=NULL, source,
 
     if (source == "chatglm") {
         user_model <- switch(user_model,
-            "default"    = "glm-4",
-            "air"        = "glm-4-air",
-            "airx"       = "glm-4-airx",
-            "long"       = "glm-4-long"           
+            "default" = "glm-4.7-flash",
+            "flash"   = "glm-4.7-flash",
+            "pro"     = "glm-5.4",
+            "v53"     = "glm-5.3-flash",
+            user_model
             )
         newkey$user_model <- user_model
     }
 
     if (source == "qwen") {
        user_model <- switch(user_model,
-           "turbo"    = "qwen-turbo",
-           "max"      = "qwen-max",
-           "plus"     = "qwen-plus"
-         )
-       newkey$user_model <- user_model
+            "default" = "qwen3.8-flash",
+            "turbo" = "qwen3.8-flash",
+            "flash" = "qwen3.8-flash",
+            "plus"  = "qwen3.7-plus",
+            "max"   = "qwen3.8-max",
+            user_model
+          )
+        newkey$user_model <- user_model
     }
 
     if (source == "dsk") {
        user_model <- switch(user_model,
-           "dsk_chat" = "deepseek-chat",
-           "dsk_code" = "deepseek-coder"
-         )
+            "default" = "deepseek-flash",
+            "dsk_chat" = "deepseek-flash",
+            "dsk_code" = "deepseek-flash",
+            "flash"    = "deepseek-flash",
+            "pro"      = "deepseek-v4-pro",
+            user_model
+          )
+        newkey$user_model <- user_model
     }
 
     x <- list()

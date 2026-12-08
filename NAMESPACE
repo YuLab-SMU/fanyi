@@ -32,35 +32,49 @@ export(translate_ggplot)
 export(volcengine_translate)
 export(ydict)
 export(youdao_translate)
-importFrom(SSEparser,SSEparser)
-importFrom(SSEparser,parse_sse)
+importFrom(aisdk,
+  create_openai,
+  generate_text
+)
 importFrom(digest,hmac)
-importFrom(ggfun,get_aes_var)
-importFrom(ggfun,get_plot_data)
-importFrom(httr2,req_body_json)
-importFrom(httr2,req_body_raw)
-importFrom(httr2,req_headers)
-importFrom(httr2,req_method)
-importFrom(httr2,req_perform)
-importFrom(httr2,req_url_query)
-importFrom(httr2,request)
-importFrom(httr2,resp_body_json)
-importFrom(httr2,resp_body_string)
-importFrom(httr2,resp_status)
-importFrom(jsonlite,fromJSON)
-importFrom(jsonlite,toJSON)
-importFrom(jsonlite,unbox)
-importFrom(openssl,md5)
-importFrom(openssl,sha2)
-importFrom(openssl,sha256)
-importFrom(purrr,map)
-importFrom(rentrez,entrez_search)
-importFrom(rentrez,entrez_summary)
-importFrom(rlang,as_name)
-importFrom(rlang,enquo)
-importFrom(utils,URLencode)
-importFrom(utils,modifyList)
-importFrom(yulab.utils,get_cache_element)
-importFrom(yulab.utils,get_cache_item)
-importFrom(yulab.utils,update_cache_item)
-importFrom(yulab.utils,use_perl)
+importFrom(ggfun,
+  get_aes_var,
+  get_plot_data
+)
+importFrom(httr2,
+  req_body_json,
+  req_body_raw,
+  req_headers,
+  req_method,
+  req_perform,
+  req_url_query,
+  request,
+  resp_body_json
+)
+importFrom(jsonlite,
+  fromJSON,
+  toJSON,
+  unbox
+)
+importFrom(openssl,
+  md5,
+  sha256
+)
+importFrom(rentrez,
+  entrez_search,
+  entrez_summary
+)
+importFrom(rlang,
+  as_name,
+  enquo
+)
+importFrom(utils,
+  URLencode,
+  modifyList
+)
+importFrom(yulab.utils,
+  get_cache_element,
+  get_cache_item,
+  update_cache_item,
+  use_perl
+)
