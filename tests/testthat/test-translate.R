@@ -1,3 +1,8 @@
+test_that("the default translation source is DeepSeek", {
+    withr::local_options(list(yulab_translate_source = NULL))
+    expect_equal(get_translate_source(), "dsk")
+})
+
 test_that("NA translation results are retried", {
     calls <- 0L
     local_mocked_bindings(

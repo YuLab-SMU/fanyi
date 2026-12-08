@@ -56,10 +56,10 @@ yulab.utils::install_zip_gh("YuLab-SMU/fanyi")
 
 ### Choosing a source
 
-Use `set_translate_source()` to set the default translator used by
-`translate()`, or call a specific function such as `baidu_translate()` or
-`dsk_translate()`. Source aliases are accepted: `deepseek` → `dsk`, and
-`volc` / `huoshan` / `bytedance` → `volcengine`.
+The default source is `dsk` (DeepSeek). Use `set_translate_source()` to change
+the default translator used by `translate()`, or call a specific function such
+as `baidu_translate()` or `dsk_translate()`. Source aliases are accepted:
+`deepseek` → `dsk`, and `volc` / `huoshan` / `bytedance` → `volcengine`.
 
 | `source` | Type | Credentials | Where to get them |
 |---|---|---|---|

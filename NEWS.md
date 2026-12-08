@@ -1,9 +1,7 @@
-# fanyi 0.1.1.005
+# fanyi 0.1.2
 
++ use DeepSeek (`dsk`) as the default translation source; large-context LLM calls make the classic per-request QPS/character concerns much less relevant (2026-12-08, Mon)
 + treat `NA` translation results as failures in `.translate()` (retry, then empty string) so `translate_ggplot()` no longer produces an extra missing break (2026-12-08, Mon)
-
-# fanyi 0.1.1.004
-
 + restructure README: one credential table, one model-alias table, LLM key precedence, troubleshooting, and ggplot/geom_text guidance inside the Examples section (2026-12-08, Mon)
 + update LLM defaults to current models (`deepseek-flash`, `qwen3.8-flash`, `glm-4.7-flash`) and fix `user_model` for DeepSeek; accept raw model IDs and short aliases (2026-12-08, Mon)
 + expand `.lang_map()` with common two-/three-letter language codes and pass unknown codes through (2026-12-08, Mon)

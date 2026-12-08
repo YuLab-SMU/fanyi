@@ -18,7 +18,7 @@ cn2en <- function (x) {
 #' @rdname set-translate-option
 #' @param appid appid, "bing translate" will not use this input. 
 #' @param key app key
-#' @param source translation engine
+#' @param source translation engine; defaults to `dsk` (DeepSeek)
 #' @param region this is for bing use only, translation engine location, depends on your Azure service setting
 #' @param user_dict user defined dictionary ID, only used for 'source = "youdao"'
 #' @param user_model model for the LLM sources (`chatglm`, `qwen`, `dsk`); short
@@ -29,7 +29,7 @@ cn2en <- function (x) {
 #' @export
 # For the possible option of user_model, visit: https://open.bigmodel.cn/dev/api#language
 set_translate_option <- function(appid = NULL, key, 
-                                 source = "baidu", 
+                                 source = "dsk", 
                                  region="southeastasia", 
                                  user_dict=NULL, 
                                  user_model = 'default') {
@@ -112,7 +112,7 @@ set_translate_appkey <- function(appid=NULL , key=NULL, source,
 }
 
 get_translate_source <- function() {
-    getOption('yulab_translate_source', "baidu")
+    getOption('yulab_translate_source', "dsk")
 }
 
 get_translate_appkey <- function(source) {

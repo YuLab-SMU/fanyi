@@ -7,7 +7,7 @@
 set_translate_option(
   appid = NULL,
   key,
-  source = "baidu",
+  source = "dsk",
   region = "southeastasia",
   user_dict = NULL,
   user_model = "default"
@@ -18,7 +18,7 @@ set_translate_option(
 
 \item{key}{app key}
 
-\item{source}{translation engine}
+\item{source}{translation engine; defaults to \code{dsk} (DeepSeek)}
 
 \item{region}{this is for bing use only, translation engine location, depends on your Azure service setting}
 
