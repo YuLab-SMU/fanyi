@@ -16,7 +16,6 @@ get_translate_text.chatglm <- function(response) {
 ##' @importFrom httr2 req_headers
 ##' @importFrom httr2 req_body_raw
 ##' @importFrom httr2 req_method
-##' @importFrom httr2 req_perform_stream
 ##' @importFrom jsonlite toJSON
 ##' @importFrom jsonlite unbox
 ##' @importFrom SSEparser SSEparser
