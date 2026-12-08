@@ -68,10 +68,7 @@ importFrom(rlang,
   as_name,
   enquo
 )
-importFrom(utils,
-  URLencode,
-  modifyList
-)
+importFrom(utils,modifyList)
 importFrom(yulab.utils,
   get_cache_element,
   get_cache_item,

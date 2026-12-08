@@ -19,4 +19,4 @@
 # macOS
 .DS_Store
 CRAN-SUBMISSION
-CRAN-SUBMISSION
+*.Rcheck/

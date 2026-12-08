@@ -3,12 +3,7 @@
 ##' @examplesIf fanyi_has_appkey('baidu')
 ##' baidu_translate('hello world')
 baidu_translate <- function(x, from = 'en', to = 'zh') {
-    x <- gsub("\\s*\n+\\s*", " ", as.character(x), perl = use_perl())
-    text <- paste0(x, collapse="\n")
-    #vectorize_translator(x, 
-    #  .fun = .baidu_translate, 
-    #  from = from, to = to)
-    .translate(text, .fun = .baidu_translate, from = from, to = to)
+    vectorize_translator(x, .fun = .baidu_translate, from = from, to = to)
 }
 
 
@@ -18,7 +13,8 @@ baidu_translate <- function(x, from = 'en', to = 'zh') {
 ##' @importFrom httr2 req_perform
 ##' @importFrom httr2 resp_body_json
 .baidu_translate <- function(x, from = 'en', to = 'zh') {
-    url_prefix <- "http://api.fanyi.baidu.com/api/trans/vip/translate"
+    x <- gsub("\\s*\n+\\s*", " ", as.character(x), perl = use_perl())
+    url_prefix <- "https://api.fanyi.baidu.com/api/trans/vip/translate"
     query <- baidu_translate_query(x, from = from, to = to)
     req <- httr2::request(url_prefix) |> httr2::req_url_query(!!!query) |>
            httr2::req_perform()

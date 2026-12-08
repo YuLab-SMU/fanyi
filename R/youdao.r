@@ -28,7 +28,6 @@ truncate_func <- function(x) {
 
 ##' @importFrom openssl sha256
 ##' @importFrom jsonlite fromJSON
-##' @importFrom utils URLencode
 ##' @importFrom httr2 request
 ##' @importFrom httr2 req_url_query
 ##' @importFrom httr2 req_perform
@@ -46,9 +45,18 @@ truncate_func <- function(x) {
 
 # .youdao_translate2 <- memoise(.youdao_translate)
 
+.youdao_lang <- function(x) {
+    switch(tolower(x),
+           "zh" = "zh-CHS", "zh-cn" = "zh-CHS", "zh-chs" = "zh-CHS",
+           "zh-tw" = "zh-CHT", "zh-cht" = "zh-CHT",
+           x)
+}
+
 youdao_translate_query <- function(x, from = 'en', to = 'zh-CHS') {
     salt <- as.character(trunc(as.numeric(Sys.time()) * 1e3))
     curtime <- as.character(trunc(as.numeric(Sys.time())))
+    from <- .youdao_lang(from)
+    to <- .youdao_lang(to)
     .info <- get_translate_appkey('youdao')
     appid <- .info$appid
     key <- .info$key

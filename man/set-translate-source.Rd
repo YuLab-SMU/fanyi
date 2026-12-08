@@ -16,7 +16,7 @@ No return value, called for side effects
 This function allows users to set the default source for \code{translate()} function
 }
 \examples{
-set_translate_source("baidu")
+set_translate_source("dsk")
 }
 \author{
 Guangchuang Yu

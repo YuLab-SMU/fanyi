@@ -31,40 +31,50 @@ NULL
                base_url = "https://api.deepseek.com/v1",
                env_var = "DEEPSEEK_API_KEY",
                default_model = "deepseek-flash",
-               max_tokens = 4096),
+               max_tokens = 4096,
+               aliases = c("dsk", "deepseek")),
     qwen = list(pattern = "^(qwen|qwq)",
                 base_url = "https://dashscope.aliyuncs.com/compatible-mode/v1",
                 env_var = "DASHSCOPE_API_KEY",
                 default_model = "qwen3.8-flash",
-                max_tokens = 4096),
-    chatglm = list(pattern = "^glm-",
+                max_tokens = 4096,
+                aliases = c("qwen")),
+    chatglm = list(pattern = "^(glm-|chatglm)",
                    base_url = "https://open.bigmodel.cn/api/paas/v4",
                    env_var = "ZHIPU_API_KEY",
                    default_model = "glm-4.7-flash",
                    max_tokens = NULL,
-                   auth = .fanyi_glm_token)
+                   auth = .fanyi_glm_token,
+                   aliases = c("chatglm", "glm", "zhipu"))
 )
 
 .fanyi_llm_spec <- function(model) {
-    if (!is.character(model) || length(model) != 1L) return(NULL)
+    if (!is.character(model) || length(model) != 1L || is.na(model)) return(NULL)
+    if (grepl(":", model, fixed = TRUE)) return(NULL)
+    name <- tolower(model)
     for (source in names(.fanyi_llm_specs)) {
         spec <- .fanyi_llm_specs[[source]]
-        if (identical(model, source) || grepl(spec$pattern, model, ignore.case = TRUE)) {
+        if (identical(name, source) || name %in% spec$aliases ||
+            grepl(spec$pattern, model, ignore.case = TRUE)) {
             return(list(source = source, spec = spec))
         }
     }
     NULL
 }
 
+.fanyi_valid_key <- function(x) {
+    length(x) == 1L && !is.na(x) && nzchar(x)
+}
+
 .fanyi_llm_key <- function(source, api_key = NULL) {
-    if (!is.null(api_key) && nzchar(api_key)) return(api_key)
+    if (.fanyi_valid_key(api_key)) return(api_key)
 
     old <- .get_translate_appkey(source)
-    if (!is.null(old) && !is.null(old$key) && nzchar(old$key)) return(old$key)
+    if (!is.null(old) && .fanyi_valid_key(old$key)) return(old$key)
 
     env_var <- .fanyi_llm_specs[[source]]$env_var
     env_key <- Sys.getenv(env_var, unset = "")
-    if (nzchar(env_key)) return(env_key)
+    if (.fanyi_valid_key(env_key)) return(env_key)
 
     stop(sprintf(paste0("API key for %s is missing. Set it with ",
                         "set_translate_option(source = '%s', key = ...) ",
@@ -73,6 +83,9 @@ NULL
 }
 
 .fanyi_as_messages <- function(x) {
+    if (is.list(x) && !is.null(x$role) && !is.null(x$content)) {
+        return(list(x))
+    }
     if (is.list(x) && length(x) > 0L &&
         all(vapply(x, function(m) {
             is.list(m) && !is.null(m$role) && !is.null(m$content)
@@ -90,8 +103,10 @@ NULL
 #'
 #' @param messages Prompt text or a list of role/content messages.
 #' @param model Model object, `provider:model` ID, or built-in short name.
-#' @param api_key Explicit key; takes precedence over `set_translate_option()`
-#'   and then the provider's environment variable.
+#' @param api_key Explicit key for the built-in sources; takes precedence over
+#'   `set_translate_option()` and then the provider's environment variable.
+#'   For raw `provider:model` IDs, set the provider's environment variable
+#'   instead; passing `api_key` there is an error.
 #' @param max_tokens Maximum output tokens.
 #' @param ... Further arguments passed to [aisdk::generate_text()].
 #' @return Generated text.
@@ -102,6 +117,11 @@ NULL
     info <- .fanyi_llm_spec(model)
 
     if (is.null(info)) {
+        if (!is.null(api_key)) {
+            stop(paste0("`api_key` is not supported for raw provider:model IDs; ",
+                        "set the provider's environment variable or pass a model object."),
+                 call. = FALSE)
+        }
         return(generate_text(model = model, prompt = messages,
                              max_tokens = max_tokens, ...)$text)
     }
@@ -110,7 +130,11 @@ NULL
     key <- .fanyi_llm_key(info$source, api_key)
     auth <- spec$auth %||% identity
     provider <- create_openai(base_url = spec$base_url, api_key = auth(key))
-    model_id <- if (identical(model, info$source)) spec$default_model else model
+    model_id <- if (tolower(model) %in% c(info$source, spec$aliases)) {
+        spec$default_model
+    } else {
+        model
+    }
 
     generate_text(model = provider$language_model(model_id),
                   prompt = messages,

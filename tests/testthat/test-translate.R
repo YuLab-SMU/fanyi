@@ -1,3 +1,11 @@
+test_that("a failed gene search returns an empty string", {
+    local_mocked_bindings(
+        entrez_search = function(...) NULL,
+        .package = "fanyi"
+    )
+    expect_equal(.search_gene("not-a-gene"), "")
+})
+
 test_that("the default translation source is DeepSeek", {
     withr::local_options(list(yulab_translate_source = NULL))
     expect_equal(get_translate_source(), "dsk")

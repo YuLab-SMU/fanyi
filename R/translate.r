@@ -22,7 +22,7 @@ cn2en <- function (x) {
 #' @param region this is for bing use only, translation engine location, depends on your Azure service setting
 #' @param user_dict user defined dictionary ID, only used for 'source = "youdao"'
 #' @param user_model model for the LLM sources (`chatglm`, `qwen`, `dsk`); short
-#'     aliases (`default`, `flash`, `plus`, `pro`, `max`, `v53`, `dsk_chat`,
+#'     aliases (`default`, `flash`, `turbo`, `plus`, `pro`, `max`, `v53`, `dsk_chat`,
 #'     `dsk_code`) map to current model IDs; raw model IDs are passed through.
 #' @return No return value, called for side effects
 #' @author Guangchuang Yu 
@@ -47,7 +47,7 @@ set_translate_option <- function(appid = NULL, key,
 #' @return No return value, called for side effects
 #' @author Guangchuang Yu 
 #' @examples 
-#' set_translate_source("baidu")
+#' set_translate_source("dsk")
 #' @export
 set_translate_source <- function(source) {
     source <- standardize_source(source)
@@ -214,20 +214,13 @@ translate_ggplot <- function(plot, axis = "xy", from="en", to="zh") {
 
 
 vectorize_translator <- function(x, .fun, from = 'en', to = 'zh') {
-    # res <- vapply(x, .translate, 
-    #         .fun = .fun, 
-    #         from = from, to = to, 
-    #         FUN.VALUE = character(1)
-    #     )
-    # names(res) <- NULL
 
     res <- character(length(x))
     for (i in seq_along(x)) {
         res[i] <- .translate(x[i], .fun = .fun, from = from, to = to)
-        # Sys.sleep(1) # batch translate may fail and works with Sys.sleep(1)
     }
 
-    if (all(res == "")) {
+    if (length(res) > 0L && all(res == "")) {
         message("No valid result found.\nPlease check your network and credentials (appid and key).\n")
     }
 
@@ -258,18 +251,30 @@ standardize_source <- function(source) {
 
 
 .translate <- function(x, .fun, from = 'en', to = 'zh') {
-    resp <- .fun(x, from = from, to = to)
-    res <- get_translate_text(resp)
+    last_error <- NULL
+    call_fun <- function() {
+        tryCatch(.fun(x, from = from, to = to),
+                 error = function(e) {
+                     last_error <<- conditionMessage(e)
+                     NULL
+                 })
+    }
+
+    resp <- call_fun()
+    res <- if (is.null(resp)) NULL else get_translate_text(resp)
     invalid <- is.null(res) || length(res) == 0L || anyNA(res)
 
     cnt <- 1
     while (invalid && cnt < 5) {
         Sys.sleep(1)
-        resp <- .fun(x, from = from, to = to)
-        res <- get_translate_text(resp)
+        resp <- call_fun()
+        res <- if (is.null(resp)) NULL else get_translate_text(resp)
         invalid <- is.null(res) || length(res) == 0L || anyNA(res)
         cnt <- cnt + 1
     }
+
+    if (!invalid) last_error <- NULL
+    if (!is.null(last_error)) warning(last_error, call. = FALSE)
 
     if (is.null(res) || length(res) == 0L) {
         res <- ""

@@ -91,6 +91,6 @@ search_gene <- function(x, organism = "Homo sapiens") {
 .search_gene <- function(query, retmax = 1) {
     res <- tryCatch(entrez_search(db='gene', term=query, retmax=retmax),
                     error = function(e) NULL)
-    if (is.null) return("")
+    if (is.null(res)) return("")
     return(res$ids)
 }

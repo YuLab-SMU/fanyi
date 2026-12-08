@@ -11,8 +11,10 @@
 
 \item{model}{Model object, \code{provider:model} ID, or built-in short name.}
 
-\item{api_key}{Explicit key; takes precedence over \code{set_translate_option()}
-and then the provider's environment variable.}
+\item{api_key}{Explicit key for the built-in sources; takes precedence over
+\code{set_translate_option()} and then the provider's environment variable.
+For raw \code{provider:model} IDs, set the provider's environment variable
+instead; passing \code{api_key} there is an error.}
 
 \item{max_tokens}{Maximum output tokens.}
 

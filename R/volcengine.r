@@ -23,7 +23,6 @@ get_translate_text.volcengine <- function(response) {
 ##' @importFrom digest hmac
 ##' @importFrom jsonlite toJSON
 ##' @importFrom jsonlite unbox
-##' @importFrom utils URLencode
 .volcengine_translate_query <- function(x, from = 'en', to = 'zh') {
     serviceVersion <- '2020-06-01'
     schema <- 'https'
@@ -44,6 +43,9 @@ get_translate_text.volcengine <- function(response) {
     text <- x
     body <- list(TargetLanguage = jsonlite::unbox(to),
                  TextList = text)
+    if (!is.null(from) && !identical(from, "auto")) {
+        body$SourceLanguage <- jsonlite::unbox(from)
+    }
     bodyStr <- jsonlite::toJSON(body)
     body_hash <- openssl::sha256(bodyStr)
   

@@ -10,7 +10,6 @@ rd:
 	Rscript -e 'roxygen2::roxygenise(".")'
 
 readme:
-	# Rscript -e 'rmarkdown::render("README.Rmd")'
 	quarto render README.qmd
 
 build:

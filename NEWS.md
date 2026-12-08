@@ -1,11 +1,12 @@
 # fanyi 0.1.2
 
-+ use DeepSeek (`dsk`) as the default translation source; large-context LLM calls make the classic per-request QPS/character concerns much less relevant (2026-12-08, Mon)
-+ treat `NA` translation results as failures in `.translate()` (retry, then empty string) so `translate_ggplot()` no longer produces an extra missing break (2026-12-08, Mon)
-+ restructure README: one credential table, one model-alias table, LLM key precedence, troubleshooting, and ggplot/geom_text guidance inside the Examples section (2026-12-08, Mon)
-+ update LLM defaults to current models (`deepseek-flash`, `qwen3.8-flash`, `glm-4.7-flash`) and fix `user_model` for DeepSeek; accept raw model IDs and short aliases (2026-12-08, Mon)
-+ expand `.lang_map()` with common two-/three-letter language codes and pass unknown codes through (2026-12-08, Mon)
-+ route all LLM calls through `aisdk::generate_text()`, with `chat_request()` as the general model entry point and DeepSeek/Qwen/ChatGLM as built-in special cases; keys still come from `set_translate_option()` first, then aisdk provider environment variables (2026-12-08, Mon)
++ pre-release audit fixes: current `chat_request()` defaults and short names, safe key handling, Youdao/Volcengine request fields, Baidu vectorization, Caiyun extraction, `.search_gene()` error path, HTTPS endpoints, the citation year, and retry-with-warning for translation request errors (2026-12-08, Tue)
++ use DeepSeek (`dsk`) as the default translation source; large-context LLM calls make the classic per-request QPS/character concerns much less relevant (2026-12-08, Tue)
++ treat `NA` translation results as failures in `.translate()` (retry, then empty string) so `translate_ggplot()` no longer produces an extra missing break (2026-12-08, Tue)
++ restructure README: one credential table, one model-alias table, LLM key precedence, troubleshooting, and ggplot/geom_text guidance inside the Examples section (2026-12-08, Tue)
++ update LLM defaults to current models (`deepseek-flash`, `qwen3.8-flash`, `glm-4.7-flash`) and fix `user_model` for DeepSeek; accept raw model IDs and short aliases (2026-12-08, Tue)
++ expand `.lang_map()` with common two-/three-letter language codes and pass unknown codes through (2026-12-08, Tue)
++ route all LLM calls through `aisdk::generate_text()`, with `chat_request()` as the general model entry point and DeepSeek/Qwen/ChatGLM as built-in special cases; keys still come from `set_translate_option()` first, then aisdk provider environment variables (2026-12-08, Tue)
 
 # fanyi 0.1.1
 
@@ -66,6 +67,6 @@
 
 + `translate()` which is a generic interface and would expand to allow using other translators (2023-12-14, Thu)
 + `set_translate_option()` allows users to use their own appid and key and it is a must now (2023-12-13, Wed)
-+ `cn2en()` and `cn2en()` to translate between English and Chinese (2023-12-12, Tue)
++ `en2cn()` and `cn2en()` to translate between English and Chinese (2023-12-12, Tue)
 + `baidu_translate()` to translate sentences (2023-12-11, Mon)
 

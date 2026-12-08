@@ -19,7 +19,7 @@ caiyun_translate <- function(x, from = 'auto', to = 'zh') {
 .caiyun_translate <- function(x, from = 'auto', to = 'zh') {
     src <- get_translate_appkey('caiyun')
     token <- src$key
-    base_url <- 'http://api.interpreter.caiyunai.com/v1/translator'
+    base_url <- 'https://api.interpreter.caiyunai.com/v1/translator'
     
     body <- list(
         'source' = x,
@@ -44,5 +44,5 @@ caiyun_translate <- function(x, from = 'auto', to = 'zh') {
 ##' @method get_translate_text caiyun
 ##' @export
 get_translate_text.caiyun <- function(response) {
-    response$target[1]
+    response$target[[1]]
 }

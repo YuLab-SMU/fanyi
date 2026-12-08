@@ -119,9 +119,11 @@ model object, a `provider:model` ID (e.g., `openai:gpt-4o-mini`), or a model ID
 from the table above; `dsk_translate()`, `qwen_translate()` and
 `chatglm_translate()` are thin wrappers around it.
 
-Key resolution order: explicit `api_key` argument → `set_translate_option()`
-→ environment variable (`DEEPSEEK_API_KEY`, `DASHSCOPE_API_KEY`,
-`ZHIPU_API_KEY`; ChatGLM expects the `id.secret` form and signs the JWT locally).
+Key resolution order for the built-in sources: explicit `api_key` argument →
+`set_translate_option()` → environment variable (`DEEPSEEK_API_KEY`,
+`DASHSCOPE_API_KEY`, `ZHIPU_API_KEY`; ChatGLM expects the `id.secret` form and
+signs the JWT locally). For a raw `provider:model` ID, set the provider's
+environment variable or pass a configured model object.
 
 ### Helper functions
 
@@ -137,8 +139,8 @@ Key resolution order: explicit `api_key` argument → `set_translate_option()`
 Language codes for the LLM sources are listed in `.lang_map()` (e.g. `en`, `zh`,
 `ja`/`jp`, `fr`/`fra`, `ko`/`kr`/`kor`, `th`, `ar`/`ara`, and many more); unknown
 codes are passed through as written. The text examples below use `th`, `fra`,
-`kor` and `ara` with non-LLM engines, whose codes follow each provider's own
-documentation.
+`kor` and `ara` with the default LLM source; non-LLM engines use each provider's
+own language codes.
 
 These examples additionally require `DOSE`, `enrichplot`, `clusterProfiler`,
 `org.Hs.eg.db` and `aplot`; they are not hard dependencies of fanyi.

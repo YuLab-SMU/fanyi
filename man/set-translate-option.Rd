@@ -25,7 +25,7 @@ set_translate_option(
 \item{user_dict}{user defined dictionary ID, only used for 'source = "youdao"'}
 
 \item{user_model}{model for the LLM sources (\code{chatglm}, \code{qwen}, \code{dsk}); short
-aliases (\code{default}, \code{flash}, \code{plus}, \code{pro}, \code{max}, \code{v53}, \code{dsk_chat},
+aliases (\code{default}, \code{flash}, \code{turbo}, \code{plus}, \code{pro}, \code{max}, \code{v53}, \code{dsk_chat},
 \code{dsk_code}) map to current model IDs; raw model IDs are passed through.}
 }
 \value{
