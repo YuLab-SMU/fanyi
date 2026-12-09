@@ -4,7 +4,15 @@
 \alias{translate_md}
 \title{Translate Markdown-family documents}
 \usage{
-translate_md(input, output = NULL, from = "en", to = "zh", engine = "dsk", ...)
+translate_md(
+  input,
+  output = NULL,
+  from = "en",
+  to = "zh",
+  engine = "dsk",
+  glossary = NULL,
+  ...
+)
 }
 \arguments{
 \item{input}{Path to the source document.}
@@ -16,6 +24,9 @@ translate_md(input, output = NULL, from = "en", to = "zh", engine = "dsk", ...)
 \item{to}{Target language code passed to the LLM.}
 
 \item{engine}{LLM engine passed to \code{\link[=chat_request]{chat_request()}}.}
+
+\item{glossary}{named character vector of terms that must be translated
+exactly as given.}
 
 \item{...}{Further arguments passed to \code{\link[=chat_request]{chat_request()}}.}
 }

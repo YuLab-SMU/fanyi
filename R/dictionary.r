@@ -81,13 +81,18 @@ ydict <- function(word, web = FALSE, engine = "dsk",
     chat_request(prompt, model = engine, system = system, max_tokens = 1500)
 }
 
+.ydict_listify <- function(text) {
+    gsub("[[:blank:]]+([0-9]+\\. )", "\n  \\1", text)
+}
+
 .ydict_render <- function(text, format, markup = TRUE) {
     if (identical(format, "markdown") || !isTRUE(markup)) {
-        cat(text, "\n", sep = "")
+        cat(.ydict_listify(text), "\n", sep = "")
         return(invisible(text))
     }
 
-    out <- gsub("\\*\\*([^*]+)\\*\\*", "\033[1m\\1\033[0m", text)
+    out <- .ydict_listify(text)
+    out <- gsub("\\*\\*([^*]+)\\*\\*", "\033[1m\\1\033[0m", out)
     out <- gsub("^([0-9]+\\. )", "  \\1", out)
     cat(out, "\n", sep = "")
     invisible(text)

@@ -10,6 +10,7 @@ translate_pptx(
   from = "en",
   to = "zh",
   engine = "dsk",
+  glossary = NULL,
   ...
 )
 }
@@ -23,6 +24,9 @@ translate_pptx(
 \item{to}{Target language code passed to the LLM.}
 
 \item{engine}{LLM engine passed to \code{\link[=chat_request]{chat_request()}}.}
+
+\item{glossary}{named character vector of terms that must be translated
+exactly as given.}
 
 \item{...}{Further arguments passed to \code{\link[=chat_request]{chat_request()}}.}
 }

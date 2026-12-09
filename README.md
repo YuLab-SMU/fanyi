@@ -27,10 +27,19 @@ especially beyond free quotas.
 - Translate Word, PowerPoint and Markdown-family documents while
   preserving structure: `translate_docx()`, `translate_pptx()`,
   `translate_md()`.
+- Keep terminology consistent with a glossary via
+  `set_translate_glossary()` or the `glossary` argument of LLM and
+  document translators.
 - Translate ggplot axis labels with `translate_ggplot()`; translate
   in-plot labels with `translate()` before mapping them to a layer.
 - Query gene information with `gene_summary()`, `search_gene()`,
   `symbol2entrez()` and `name2sci()`.
+
+**Glossary caveat:** the glossary is a strong prompt constraint for
+LLM-backed translation, not a hard guarantee. Long documents or large
+glossaries can still produce inconsistent terms; keep the glossary
+focused and review the translated output. Classic (non-LLM) translation
+engines do not use the glossary.
 
 To cite fanyi in publications use:
 
@@ -190,30 +199,29 @@ text <- '我都不知道做人该怎么办，总之报纸写啥就信啥，电�
 translate(text, from='zh', to='en')
 ```
 
-> I honestly don’t know how one is supposed to conduct oneself in life;
-> in short, I believe whatever the newspaper prints and watch whatever
-> the TV airs.
+> I honestly don’t know how to go about living my life—anyway, I believe
+> whatever the newspaper prints and watch whatever the TV puts on.
 
 ``` r
 translate(text, from='zh', to='th')
 ```
 
-> ฉันไม่รู้เลยว่าควรใช้ชีวิตเป็นคนยังไง เอาเป็นว่า หนังสือพิมพ์เขียนอะไรก็เชื่อตามนั้น
-> ทีวีฉายอะไรก็ดูตามนั้น
+> ฉันก็ไม่รู้เหมือนกันว่าคนเราควรใช้ชีวิตยังไง เอาเป็นว่า หนังสือพิมพ์เขียนอะไรก็เชื่ออย่างนั้น
+> โทรทัศน์ฉายอะไรก็ดูอย่างนั้น
 
 ``` r
 translate(text, from='zh', to='jp')
 ```
 
-> 人としてどうすればいいのか、もう分からない。とにかく、新聞に書いてあることは何でも信じるし、テレビでやっていることは何でも見る。
+> 私はもう、人としてどう生きていけばいいのか分からない。とにかく新聞に書いてあることは何でも信じるし、テレビでやっていることは何でも見る。
 
 ``` r
 translate(text, from='zh', to='fra')
 ```
 
-> Je ne sais même plus comment me comporter dans la vie ; en somme, je
-> crois tout ce que les journaux écrivent et je regarde tout ce qui
-> passe à la télé.
+> Je ne sais même plus comment me conduire dans la vie ; en somme, je
+> crois tout ce que les journaux racontent et je regarde tout ce que la
+> télévision diffuse.
 
 ### ggplot2 graphics
 
@@ -261,32 +269,24 @@ aplot::plot_list(English = p, Chinese = p2,
 
 > **Output of `ydict("cell", engine = "dsk")`**
 >
-> **Word**
->
-> cell
+> **Word** cell
 >
 > **Pronunciation**: UK /sel/; US /sel/
 >
-> **Part of speech**
->
-> 名词
+> **Part of speech** 名词 (noun)
 >
 > **Meanings**: 1. **细胞**：The cell divides quickly. 细胞分裂得很快。
-> 2. **小室；牢房**：The prisoner returned to his cell.
-> 囚犯回到了他的牢房。 3. **电池**：This cell powers the remote.
-> 这个电池为遥控器供电。 4. **（表格中的）单元格**：Enter the value in
-> cell A1. 在 A1 单元格中输入数值。 5. **（组织中的）小组；支部**：The
-> party formed a local cell. 该政党成立了一个地方支部。 6.
-> **（修道院的）小房间**：She retired to her cell to pray.
-> 她回到小房间祈祷。
+> 2. **小房间；牢房**：The prisoner was kept in a small cell.
+> 囚犯被关在一间小牢房里。 3. **电池**：This cell needs replacing.
+> 这个电池需要更换。 4. **小组；支部**：She joined a local cell of the
+> party. 她加入了该党在当地的一个小组。 5. **单元格**：Enter the value
+> in cell A1. 在单元格 A1 中输入数值。 6. **手机（美式英语，cell phone
+> 的简称）**：I called him on my cell. 我用手机给他打了电话。
 >
-> **Word forms**
->
-> 复数：cells；其他词形：未提供
+> **Word forms** 复数：cells
 >
 > **Synonyms / Antonyms**
->
-> 近义词：room, chamber, cubicle, compartment；反义词：未提供
+> 近义词：room、compartment、unit；反义词：未提供。
 
 ``` r
 symbol <- c("CCR7", "CD3E")
@@ -316,7 +316,7 @@ d
 ```
 
                                                 desc                     desc2
-    1                 C-C motif chemokine receptor 7      C-C基序趋化因子受体7
+    1                 C-C motif chemokine receptor 7          C-C趋化因子受体7
     2 CD3 epsilon subunit of T-cell receptor complex T细胞受体复合物的CD3ε亚基
 
 ``` r
@@ -354,10 +354,10 @@ translate(res$summary)
 ```
 
 > \[1\]
-> 该基因编码的蛋白是G蛋白偶联受体家族的成员。该受体被发现是一个受EB病毒（EBV）诱导的基因，并被认为介导EBV对B淋巴细胞的影响。该受体在多种淋巴组织中表达，并可激活B细胞和T细胞。已有研究表明，它可调控记忆T细胞向炎症组织迁移，并可刺激树突状细胞成熟。据报道，趋化因子（C-C基序）配体19（CCL19/ECL）是该受体的特异性配体。该受体介导的信号可调控淋巴结内T细胞稳态，也可能在T细胞活化与极化以及慢性炎症发病机制中发挥作用。该基因的选择性剪接可产生多个转录本变体。\[由RefSeq提供，2014年9月\]
+> 该基因编码的蛋白属于G蛋白偶联受体家族。该受体是在EB病毒（EBV）诱导的基因中被发现的，被认为介导EBV对B淋巴细胞的作用。该受体在多种淋巴组织中表达，并可激活B淋巴细胞和T淋巴细胞。研究表明，它可调控记忆T细胞向炎症组织的迁移，并促进树突状细胞成熟。据报道，趋化因子（C-C基序）配体19（CCL19/ECL）是该受体的特异性配体。该受体介导的信号可调节淋巴结内T细胞稳态，还可能参与T细胞的活化和极化，以及慢性炎症的发病过程。该基因的选择性剪接可产生多种转录本变异体。［由RefSeq提供，2014年9月］
 
 > \[2\]
-> 该基因编码的蛋白是CD3-ε多肽。它与CD3-γ、CD3-δ、CD3-ζ以及T细胞受体α/β和γ/δ异二聚体共同构成T细胞受体-CD3复合物。该复合物在将抗原识别与多条细胞内信号转导通路偶联起来方面发挥重要作用。编码ε、γ和δ多肽的基因位于11号染色体上的同一基因簇中。ε多肽在T细胞发育中起着至关重要的作用。该基因缺陷会导致免疫缺陷。该基因还与女性对1型糖尿病的易感性相关。\[由RefSeq提供，2008年7月\]
+> 该基因编码的蛋白是CD3-ε多肽，它与CD3-γ、CD3-δ和CD3-ζ以及T细胞受体α/β和γ/δ异二聚体共同构成T细胞受体-CD3复合物。该复合物在将抗原识别与若干细胞内信号转导通路偶联方面发挥重要作用。编码ε、γ和δ多肽的基因位于11号染色体上的同一基因簇中。ε多肽在T细胞发育中起关键作用。该基因缺陷会导致免疫缺陷。该基因还与女性1型糖尿病易感性相关。\[由RefSeq提供，2008年7月\]
 
 ## :mag: Troubleshooting
 

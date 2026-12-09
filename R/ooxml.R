@@ -1,4 +1,4 @@
-.ooxml_translate_segments <- function(segments, n, from, to, engine, ...) {
+.ooxml_translate_segments <- function(segments, n, from, to, engine, glossary = NULL, ...) {
     system <- paste0(
         "You are a translator. Return only numbered translation segments, ",
         "one per line, in the exact form `N|translated text`. ",
@@ -14,7 +14,8 @@
     ), from, to, n, n, paste(segments, collapse = "\n"))
 
     for (attempt in 1:2) {
-        result <- chat_request(prompt, model = engine, system = system, ...)
+        result <- chat_request(prompt, model = engine, system = system,
+                               glossary = glossary, ...)
         parsed <- .ooxml_parse_segments(result, n)
         if (!is.null(parsed)) return(parsed)
     }

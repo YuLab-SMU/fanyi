@@ -36,3 +36,13 @@ test_that("ydict renders markdown or ANSI output on request", {
     auto <- capture.output(ydict("panda"))
     expect_match(paste(auto, collapse = "\n"), "\\*\\*Word\\*\\*")
 })
+
+test_that("inline numbered meanings are split into a list", {
+    local_mocked_bindings(
+        chat_request = function(x, model, ...) "**Meanings**: 1. 大熊猫 2. 小熊猫",
+        .package = "fanyi"
+    )
+    out <- paste(capture.output(ydict("panda", format = "markdown")), collapse = "\n")
+    expect_true(grepl("  1\\. 大熊猫", out))
+    expect_true(grepl("  2\\. 小熊猫", out))
+})

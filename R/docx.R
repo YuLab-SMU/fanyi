@@ -10,11 +10,13 @@
 #' @param from Source language code passed to the LLM.
 #' @param to Target language code passed to the LLM.
 #' @param engine LLM engine passed to [chat_request()].
+#' @param glossary named character vector of terms that must be translated
+#'   exactly as given.
 #' @param ... Further arguments passed to [chat_request()].
 #' @return Invisibly, the path to the output file.
 #' @export
 translate_docx <- function(input, output = NULL, from = "en", to = "zh",
-                           engine = "dsk", ...) {
+                           engine = "dsk", glossary = NULL, ...) {
     input <- path.expand(input)
     if (!file.exists(input)) stop("Input file does not exist: ", input, call. = FALSE)
 
@@ -53,7 +55,7 @@ translate_docx <- function(input, output = NULL, from = "en", to = "zh",
         segments <- sprintf("%d|%s", seq_along(text), text)
         translated <- .ooxml_translate_segments(segments, length(text),
                                                from = from, to = to,
-                                               engine = engine, ...)
+                                               engine = engine, glossary = glossary, ...)
         if (length(translated) != length(text)) {
             warning(paste0("Segment count mismatch for a paragraph; ",
                            "falling back to a single run."), call. = FALSE)

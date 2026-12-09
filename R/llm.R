@@ -95,6 +95,44 @@ NULL
     list(list(role = "user", content = as.character(x)))
 }
 
+.fanyi_get_glossary <- function(glossary = NULL) {
+    if (is.null(glossary)) glossary <- getOption("fanyi.glossary", NULL)
+    if (is.null(glossary) || length(glossary) == 0L) return(NULL)
+
+    if (is.data.frame(glossary)) {
+        if (all(c("term", "translation") %in% names(glossary))) {
+            glossary <- stats::setNames(glossary$translation, glossary$term)
+        } else if (ncol(glossary) >= 2L) {
+            glossary <- stats::setNames(glossary[[2]], glossary[[1]])
+        }
+    }
+    if (!is.character(glossary) || is.null(names(glossary))) {
+        stop("Glossary must be a named character vector or a two-column data frame.",
+             call. = FALSE)
+    }
+    glossary <- glossary[nzchar(names(glossary)) & nzchar(glossary)]
+    if (length(glossary) == 0L) return(NULL)
+    glossary
+}
+
+#' Set or clear the LLM translation glossary
+#'
+#' @param glossary A named character vector such as `c(gene = "基因")`, or a
+#'     two-column data frame. `NULL` clears the glossary.
+#' @return Invisibly, the stored glossary.
+#' @export
+set_translate_glossary <- function(glossary = NULL) {
+    if (!is.null(glossary)) glossary <- .fanyi_get_glossary(glossary)
+    options(fanyi.glossary = glossary)
+    invisible(glossary)
+}
+
+.fanyi_glossary_prompt <- function(glossary) {
+    lines <- sprintf('- Translate "%s" as "%s".', names(glossary), glossary)
+    paste(c("Use this glossary exactly; do not translate these terms otherwise:",
+            lines), collapse = "\n")
+}
+
 #' General LLM call powered by aisdk
 #'
 #' `model` may be an aisdk language model object, a `provider:model` ID
@@ -108,22 +146,35 @@ NULL
 #'   For raw `provider:model` IDs, set the provider's environment variable
 #'   instead; passing `api_key` there is an error.
 #' @param max_tokens Maximum output tokens.
+#' @param glossary Named character vector (or two-column data frame) of terms
+#'   that must be translated exactly as given. Falls back to
+#'   `getOption("fanyi.glossary")`.
 #' @param ... Further arguments passed to [aisdk::generate_text()].
 #' @return Generated text.
 #' @keywords internal
 .fanyi_llm_generate <- function(messages, model, api_key = NULL,
-                                max_tokens = NULL, ...) {
+                                max_tokens = NULL, glossary = NULL, ...) {
     messages <- .fanyi_as_messages(messages)
-    info <- .fanyi_llm_spec(model)
+    dots <- list(...)
+    system <- dots$system
+    dots$system <- NULL
 
+    glossary <- .fanyi_get_glossary(glossary)
+    if (!is.null(glossary)) {
+        glossary_text <- .fanyi_glossary_prompt(glossary)
+        system <- if (is.null(system)) glossary_text else paste(system, glossary_text, sep = "\n\n")
+    }
+    if (!is.null(system)) dots$system <- system
+
+    info <- .fanyi_llm_spec(model)
     if (is.null(info)) {
         if (.fanyi_valid_key(api_key)) {
             stop(paste0("`api_key` is not supported for raw provider:model IDs; ",
                         "set the provider's environment variable or pass a model object."),
                  call. = FALSE)
         }
-        return(generate_text(model = model, prompt = messages,
-                             max_tokens = max_tokens, ...)$text)
+        args <- c(list(model = model, prompt = messages, max_tokens = max_tokens), dots)
+        return(do.call(generate_text, args)$text)
     }
 
     spec <- info$spec
@@ -136,8 +187,8 @@ NULL
         model
     }
 
-    generate_text(model = provider$language_model(model_id),
-                  prompt = messages,
-                  max_tokens = max_tokens %||% spec$max_tokens,
-                  ...)$text
+    args <- c(list(model = provider$language_model(model_id),
+                   prompt = messages,
+                   max_tokens = max_tokens %||% spec$max_tokens), dots)
+    do.call(generate_text, args)$text
 }

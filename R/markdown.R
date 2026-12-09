@@ -10,11 +10,13 @@
 #' @param from Source language code passed to the LLM.
 #' @param to Target language code passed to the LLM.
 #' @param engine LLM engine passed to [chat_request()].
+#' @param glossary named character vector of terms that must be translated
+#'   exactly as given.
 #' @param ... Further arguments passed to [chat_request()].
 #' @return Invisibly, the path to the output file.
 #' @export
 translate_md <- function(input, output = NULL, from = "en", to = "zh",
-                         engine = "dsk", ...) {
+                         engine = "dsk", glossary = NULL, ...) {
     input <- path.expand(input)
     if (!file.exists(input)) stop("Input file does not exist: ", input, call. = FALSE)
 
@@ -51,7 +53,8 @@ translate_md <- function(input, output = NULL, from = "en", to = "zh",
         masked <- .md_mask_inline(body, token_prefix)
         if (!nzchar(trimws(masked$text))) next
 
-        result <- chat_request(masked$text, model = engine, system = system, ...)
+        result <- chat_request(masked$text, model = engine, system = system,
+                               glossary = glossary, ...)
         if (length(result) != 1L || is.na(result)) next
         result <- as.character(result)[[1]]
         if (!nzchar(trimws(result))) next

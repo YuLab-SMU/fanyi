@@ -1,5 +1,6 @@
 # fanyi 0.1.2.002
 
++ add glossary support with `set_translate_glossary()` and a `glossary` argument on `chat_request()` and the document translators (2026-12-09, Wed)
 + add `ydict()` LLM engines (2026-12-09, Wed)
 + add format-preserving `translate_docx()`, `translate_pptx()` and `translate_md()` (2026-12-09, Wed)
 

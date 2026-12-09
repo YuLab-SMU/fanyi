@@ -4,7 +4,14 @@
 \alias{.fanyi_llm_generate}
 \title{General LLM call powered by aisdk}
 \usage{
-.fanyi_llm_generate(messages, model, api_key = NULL, max_tokens = NULL, ...)
+.fanyi_llm_generate(
+  messages,
+  model,
+  api_key = NULL,
+  max_tokens = NULL,
+  glossary = NULL,
+  ...
+)
 }
 \arguments{
 \item{messages}{Prompt text or a list of role/content messages.}
@@ -17,6 +24,10 @@ For raw \code{provider:model} IDs, set the provider's environment variable
 instead; passing \code{api_key} there is an error.}
 
 \item{max_tokens}{Maximum output tokens.}
+
+\item{glossary}{Named character vector (or two-column data frame) of terms
+that must be translated exactly as given. Falls back to
+\code{getOption("fanyi.glossary")}.}
 
 \item{...}{Further arguments passed to \code{\link[aisdk:generate_text]{aisdk::generate_text()}}.}
 }

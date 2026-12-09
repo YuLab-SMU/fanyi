@@ -29,10 +29,17 @@ cat(packageDescription('fanyi')$Description)
 + Generate dictionary entries with `ydict()` using any LLM, or query Youdao.
 + Translate Word, PowerPoint and Markdown-family documents while preserving
   structure: `translate_docx()`, `translate_pptx()`, `translate_md()`.
++ Keep terminology consistent with a glossary via `set_translate_glossary()` or
+  the `glossary` argument of LLM and document translators.
 + Translate ggplot axis labels with `translate_ggplot()`; translate in-plot
   labels with `translate()` before mapping them to a layer.
 + Query gene information with `gene_summary()`, `search_gene()`,
   `symbol2entrez()` and `name2sci()`.
+
+**Glossary caveat:** the glossary is a strong prompt constraint for LLM-backed
+translation, not a hard guarantee. Long documents or large glossaries can still
+produce inconsistent terms; keep the glossary focused and review the translated
+output. Classic (non-LLM) translation engines do not use the glossary.
 
 To cite fanyi in publications use:
 

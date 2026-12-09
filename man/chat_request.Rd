@@ -4,7 +4,7 @@
 \alias{chat_request}
 \title{chat_request}
 \usage{
-chat_request(x, model = NULL, api_key = NULL, ...)
+chat_request(x, model = NULL, api_key = NULL, glossary = NULL, ...)
 }
 \arguments{
 \item{x}{query sentences or prompt}
@@ -16,6 +16,9 @@ to 'deepseek-flash'}
 
 \item{api_key}{API key (optional if set via set_translate_option or an
 environment variable understood by aisdk)}
+
+\item{glossary}{named character vector of terms that must be translated
+exactly as given; falls back to \code{getOption("fanyi.glossary")}}
 
 \item{...}{additional parameters passed to aisdk}
 }
