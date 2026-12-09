@@ -3,48 +3,81 @@
 ##' @title ydict
 ##' @param word word to check
 ##' @param web whether open youdao dict in web browser
-##' @return interpretation from youdao dictionary
+##' @param engine dictionary source; defaults to `"dsk"`. `"youdao"` uses the
+##'     Youdao translation API; anything else is passed to [chat_request()] as
+##'     `model`, so it can be a built-in short name (`dsk`, `qwen`, `chatglm`),
+##'     an aisdk `provider:model` ID, or a configured model object
+##' @return interpretation from the chosen dictionary engine
 ##' @importFrom rlang as_name
 ##' @importFrom rlang enquo
 ##' @export
 ##' @examples
 ##' \dontrun{
-##' ydict('panda') 
+##' ydict('panda')
 ##' ydict(tiger) # unquoted word is supported
-##' 
+##' ydict('panda', engine = 'dsk')
+##' ydict('panda', engine = 'qwen3.8-flash')
+##'
 ##' # if using a word stored in a variable
 ##' #
 ##' x <- 'panda'
 ##' ydict(!!rlang::sym(x))
-##' 
+##'
 ##' }
-ydict <- function(word, web=FALSE) {
+ydict <- function(word, web = FALSE, engine = "dsk") {
     word <- rlang::as_name(rlang::enquo(word))
-    x <- .youdao_translate(word) 
 
-    url <- x$mTerminalDict$url
-    # uk <- yd_format_item("\tUK: [%s]", x$basic$`uk-phonetic`)
-    # us <- yd_format_item("\tUS: [%s]", x$basic$`us-phonetic`)
-    # explain <- yd_format_item("\tExplains: %s", x$basic$explains[[1]])
-    explain <- yd_format_item("\tExplains: %s", get_translate_text.youdao(x))
-    www <- yd_format_item("\tWeb: %s", url)
+    if (identical(engine, "youdao")) {
+        x <- .youdao_translate(word)
 
-    # y <- sprintf("\n%s%s\n\n%s\n\n%s\n\n", 
-    #                 uk, us, explain, www)
-    y <- sprintf("\n%s\n\n%s\n\n", 
-                    explain, www)
-    cat(y)
-    if (web && !is.null(url)) {
-        utils::browseURL(url)
+        url <- x$mTerminalDict$url
+        explain <- yd_format_item("\tExplains: %s", get_translate_text.youdao(x))
+        www <- yd_format_item("\tWeb: %s", url)
+
+        y <- sprintf("\n%s\n\n%s\n\n", explain, www)
+        cat(y)
+        if (web && !is.null(url)) {
+            utils::browseURL(url)
+        }
+        invisible(x)
+    } else {
+        text <- .ydict_llm(word, engine = engine)
+        cat(text, "\n", sep = "")
+
+        if (web) {
+            url <- sprintf("https://dict.youdao.com/result?word=%s&lang=en",
+                           utils::URLencode(word, reserved = TRUE))
+            utils::browseURL(url)
+        }
+        invisible(text)
     }
-    invisible(x)
+}
+
+.ydict_llm <- function(word, engine) {
+    system <- paste0(
+        "You are a careful bilingual lexicographer. Return only Markdown in ",
+        "Chinese with the exact sections below, no preamble and no extra sections."
+    )
+    prompt <- sprintf(paste0(
+        "Dictionary entry for the English word '%s'.\n",
+        "Use these headings exactly, one blank line between them:\n",
+        "**Word**\n",
+        "**Pronunciation**: UK /.../; US /.../\n",
+        "**Part of speech**\n",
+        "**Meanings**: numbered list; each item has a Chinese gloss and one short English example with Chinese translation.\n",
+        "**Word forms**\n",
+        "**Synonyms / Antonyms**\n",
+        "If a field is uncertain, write \u672a\u63d0\u4f9b. Do not add other sections.\n"
+    ), word)
+
+    chat_request(prompt, model = engine, system = system, max_tokens = 1500)
 }
 
 yd_format_item <- function(format, item) {
     if (is.null(item)) {
         res <- ""
     } else {
-        res <- sprintf(format, item) 
-    }         
+        res <- sprintf(format, item)
+    }
     return(res)
 }
