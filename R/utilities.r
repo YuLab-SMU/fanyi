@@ -8,6 +8,7 @@
   lang_list <- list(
     "en"  = "English", "eng" = "English",
     "zh"  = "Chinese", "cn"  = "Chinese", "chi" = "Chinese", "zh-cn" = "Chinese",
+    "zh-tw" = "Traditional Chinese", "zh-cht" = "Traditional Chinese", "zh-hant" = "Traditional Chinese",
     "jp"  = "Japanese", "ja" = "Japanese", "jpn" = "Japanese",
     "kr"  = "Korean", "ko" = "Korean", "kor" = "Korean",
     "ru"  = "Russian", "rus" = "Russian",

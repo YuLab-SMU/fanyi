@@ -18,9 +18,12 @@ translate_docx <- function(input, output = NULL, from = "en", to = "zh",
     input <- path.expand(input)
     if (!file.exists(input)) stop("Input file does not exist: ", input, call. = FALSE)
 
+    if (!grepl("\\.docx$", input, ignore.case = TRUE)) {
+        stop("Input file must have a .docx extension", call. = FALSE)
+    }
     if (is.null(output)) {
-        output <- sub("\\.docx$", paste0("-", to, ".docx"), input)
-        if (identical(output, input)) output <- paste0(input, "-", to, ".docx")
+        output <- sub("\\.docx$", paste0("-", to, ".docx"), input,
+                      ignore.case = TRUE)
     }
     output <- path.expand(output)
 
@@ -36,9 +39,12 @@ translate_docx <- function(input, output = NULL, from = "en", to = "zh",
     orig_doc <- xml2::read_xml(doc_path)
     ns <- xml2::xml_ns(doc)
 
-    paragraphs <- xml2::xml_find_all(doc, ".//w:body//w:p", ns = ns)
+    paragraphs <- xml2::xml_find_all(doc, ".//w:body//w:p[not(ancestor::w:p)]", ns = ns)
     for (para in paragraphs) {
         nodes <- xml2::xml_find_all(para, ".//w:t", ns = ns)
+        nodes <- nodes[vapply(nodes, function(n) {
+            length(xml2::xml_find_all(n, "ancestor::w:p", ns = ns)) == 1L
+        }, logical(1))]
         if (length(nodes) == 0L) next
 
         text <- xml2::xml_text(nodes)

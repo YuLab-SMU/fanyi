@@ -133,6 +133,7 @@ environment variable or pass a configured model object.
 + `fanyi_has_appkey()` checks whether a source has been configured.
 + `translate_ggplot()` translates axis labels of a ggplot graph (example below).
 + `translate_docx()` / `translate_pptx()` translate Word / PowerPoint text while preserving the document structure.
++ `translate_md()` translates `.md` / `.qmd` / `.rmd` prose while keeping code, front matter, tables and inline markup intact.
 + `ydict()` asks any LLM supported by `chat_request()` to generate a dictionary entry (default `engine = "dsk"`; also `"qwen3.8-flash"` etc.), or uses Youdao with `engine = "youdao"`.
 
 ## :ideograph_advantage: Examples

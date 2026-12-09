@@ -17,9 +17,12 @@ translate_pptx <- function(input, output = NULL, from = "en", to = "zh",
     input <- path.expand(input)
     if (!file.exists(input)) stop("Input file does not exist: ", input, call. = FALSE)
 
+    if (!grepl("\\.pptx$", input, ignore.case = TRUE)) {
+        stop("Input file must have a .pptx extension", call. = FALSE)
+    }
     if (is.null(output)) {
-        output <- sub("\\.pptx$", paste0("-", to, ".pptx"), input)
-        if (identical(output, input)) output <- paste0(input, "-", to, ".pptx")
+        output <- sub("\\.pptx$", paste0("-", to, ".pptx"), input,
+                      ignore.case = TRUE)
     }
     output <- path.expand(output)
 

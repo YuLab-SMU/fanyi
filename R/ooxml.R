@@ -13,13 +13,14 @@
         "%s"
     ), from, to, n, n, paste(segments, collapse = "\n"))
 
-    result <- NULL
     for (attempt in 1:2) {
         result <- chat_request(prompt, model = engine, system = system, ...)
         parsed <- .ooxml_parse_segments(result, n)
         if (!is.null(parsed)) return(parsed)
     }
-    strsplit(result, "\n", fixed = TRUE)[[1]]
+    warning("Could not parse translated segments; keeping the original text.",
+            call. = FALSE)
+    sub("^\\d+\\|", "", segments)
 }
 
 .ooxml_parse_segments <- function(text, n) {
@@ -43,33 +44,49 @@
     if (length(orig_nodes) != length(new_nodes)) {
         stop("OOXML structure changed: number of text nodes differs", call. = FALSE)
     }
+    if (!identical(xml2::xml_path(orig_nodes), xml2::xml_path(new_nodes))) {
+        stop("OOXML structure changed: text nodes moved", call. = FALSE)
+    }
 
-    for (node in orig_nodes) xml2::xml_set_text(node, "fanyi")
-    for (node in new_nodes) xml2::xml_set_text(node, "fanyi")
+    orig_copy <- xml2::read_xml(as.character(orig))
+    new_copy <- xml2::read_xml(as.character(new))
+    for (node in xml2::xml_find_all(orig_copy, xpath, ns = ns)) {
+        xml2::xml_set_text(node, "fanyi")
+    }
+    for (node in xml2::xml_find_all(new_copy, xpath, ns = ns)) {
+        xml2::xml_set_text(node, "fanyi")
+    }
 
     normalize <- function(x) {
         x <- gsub("^<\\?xml[^>]*\\?>\\s*", "", as.character(x))
         trimws(x)
     }
-    if (!identical(normalize(orig), normalize(new))) {
+    if (!identical(normalize(orig_copy), normalize(new_copy))) {
         stop("OOXML structure changed outside of text nodes", call. = FALSE)
     }
     invisible(TRUE)
 }
 
 .ooxml_zip <- function(tmp, output) {
+    if (!grepl("^(/|[A-Za-z]:[\\\\/])", output)) {
+        output <- file.path(getwd(), output)
+    }
+    output <- normalizePath(output, winslash = "/", mustWork = FALSE)
     files <- list.files(tmp, recursive = TRUE, all.files = TRUE, full.names = FALSE)
     rel_files <- files[!grepl("/$", files)]
+    tmp_zip <- file.path(tmp, "fanyi-ooxml.zip")
     old_wd <- setwd(tmp)
     on.exit(setwd(old_wd), add = TRUE, after = FALSE)
-    unlink(output)
-    utils::zip(output, rel_files)
+    utils::zip(tmp_zip, rel_files)
+    if (!file.copy(tmp_zip, output, overwrite = TRUE)) {
+        stop("Failed to write output file", call. = FALSE)
+    }
     invisible(output)
 }
 
 .ooxml_unzip <- function(input, tmp) {
     names <- utils::unzip(input, list = TRUE)$Name
-    unsafe <- grepl("(^|/)\\.\\.(/|$)|^/|^[A-Za-z]:", names)
+    unsafe <- grepl("(^|[/\\\\])\\.\\.([/\\\\]|$)|^[/\\\\]|^[A-Za-z]:", names)
     if (any(unsafe)) {
         stop("OOXML archive contains unsafe file paths", call. = FALSE)
     }

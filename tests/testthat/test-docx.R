@@ -63,9 +63,29 @@ test_that("a segment count mismatch warns and falls back to one run", {
 
     expect_warning(
         translate_docx(input, output, from = "en", to = "zh", engine = "dsk"),
-        "Segment count mismatch"
+        "Could not parse translated segments"
     )
     new_doc <- .unzip_doc(output)
     expect_equal(xml2::xml_text(xml2::xml_find_all(new_doc, ".//w:t")),
-                 c("你好", ""))
+                 c("Hello", "world"))
+})
+
+test_that("relative output paths are written in the caller's directory", {
+    work <- tempfile("fanyi-docx-cwd-")
+    dir.create(work)
+    old <- setwd(work)
+    on.exit(setwd(old), add = TRUE)
+
+    .make_docx(file.path(work, "in.docx"))
+    local_mocked_bindings(
+        chat_request = function(x, model, ...) {
+            calls <- regmatches(x, gregexpr("[0-9]+\\|", x))[[1]]
+            n <- length(calls)
+            paste(sprintf("%d|%s", seq_len(n), rep("好", n)), collapse = "\n")
+        },
+        .package = "fanyi"
+    )
+
+    translate_docx("in.docx", "out.docx", from = "en", to = "zh", engine = "dsk")
+    expect_true(file.exists(file.path(work, "out.docx")))
 })

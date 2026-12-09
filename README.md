@@ -141,11 +141,13 @@ configured model object.
 - `fanyi_has_appkey()` checks whether a source has been configured.
 - `translate_ggplot()` translates axis labels of a ggplot graph (example
   below).
-- `translate_docx()` / `translate_pptx()` translate Word / PowerPoint text
-  while preserving the document structure.
+- `translate_docx()` / `translate_pptx()` translate Word / PowerPoint
+  text while preserving the document structure.
+- `translate_md()` translates `.md` / `.qmd` / `.rmd` prose while
+  keeping code, front matter, tables and inline markup intact.
 - `ydict()` asks any LLM supported by `chat_request()` to generate a
-  dictionary entry (default `engine = "dsk"`; also `"qwen3.8-flash"` etc.),
-  or uses Youdao with `engine = "youdao"`.
+  dictionary entry (default `engine = "dsk"`; also `"qwen3.8-flash"`
+  etc.), or uses Youdao with `engine = "youdao"`.
 
 ## :ideograph_advantage: Examples
 
@@ -176,30 +178,30 @@ text <- '我都不知道做人该怎么办，总之报纸写啥就信啥，电�
 translate(text, from='zh', to='en')
 ```
 
-> I don’t even know how I’m supposed to conduct myself anymore—in short,
-> I believe whatever the newspapers say and watch whatever the TV puts
+> I don’t even know how to go about being a person anymore—in short, I
+> believe whatever the newspapers print and watch whatever the TV puts
 > on.
 
 ``` r
 translate(text, from='zh', to='th')
 ```
 
-> ไม่รู้เลยเหมือนกันว่าคนเราควรใช้ชีวิตกันยังไง เอาเป็นว่า หนังสือพิมพ์เขียนอะไรก็เชื่อไปหมด
+> ฉันเองก็ไม่รู้ว่าจะใช้ชีวิตยังไงดี เอาเป็นว่า หนังสือพิมพ์เขียนอะไรก็เชื่อไปหมด
 > ทีวีฉายอะไรก็ดูไปหมด
 
 ``` r
 translate(text, from='zh', to='jp')
 ```
 
-> 人としてどう振る舞えばいいのかすら分からない。とにかく、新聞に書いてあることは何でも信じるし、テレビでやっていることは何でも見る。
+> 人としてどう生きればいいのかすら分からない。とにかく、新聞に書いてあることは何でも信じるし、テレビでやっているものは何でも見てしまう。
 
 ``` r
 translate(text, from='zh', to='fra')
 ```
 
-> Je ne sais même plus comment vivre ; enfin, je crois tout ce que
-> racontent les journaux et je regarde tout ce que diffuse la
-> télévision.
+> Je ne sais même plus comment me comporter dans la vie ; en somme, je
+> crois tout ce que racontent les journaux et je regarde tout ce que
+> diffuse la télévision.
 
 ### ggplot2 graphics
 
@@ -255,21 +257,10 @@ ydict("cell", engine = "dsk")
     **Pronunciation**: UK /sel/; US /sel/
 
     **Part of speech**
-    名词（noun）
+    noun
 
-    **Meanings**:
-    1. 细胞：The human body is made of cells. 人体由细胞构成。
-    2. 小房间；牢房：The prisoner was locked in a cell. 囚犯被锁在牢房里。
-    3. 电池：This flashlight needs a new cell. 这个手电筒需要一节新电池。
-    4. 小组；秘密支部：The spy was part of a secret cell. 这名间谍属于一个秘密小组。
-    5. 蜂巢的巢室：Each cell holds a developing bee. 每个巢室孕育一只发育中的蜜蜂。
-    6. 手机（美式非正式，cell phone 的简称）：Call me on my cell. 打我的手机。
-
-    **Word forms**
-    复数：cells
-
-    **Synonyms / Antonyms**
-    近义词：chamber、room、cubicle、unit（视语境而定）；反义词：未提供
+    **Meanings**: 
+    1. **细胞**（生物体的基本结构单位）：*The microscope revealed a
 
 ``` r
 symbol <- c("CCR7", "CD3E")
@@ -337,10 +328,10 @@ translate(res$summary)
 ```
 
 > \[1\]
-> 该基因编码的蛋白是G蛋白偶联受体家族的一员。该受体被鉴定为一种由EB病毒（EBV）诱导产生的基因，并被认为是EBV作用于B淋巴细胞的介导因子。该受体在多种淋巴组织中表达，并可激活B淋巴细胞和T淋巴细胞。研究表明，它能够调控记忆性T细胞向炎症组织的迁移，并可促进树突状细胞成熟。据报道，趋化因子（C-C基序）配体19（CCL19/ECL）是该受体的特异性配体。由该受体介导的信号可调节淋巴结内T细胞的稳态，还可能参与T细胞的激活与极化，以及慢性炎症的发病机制。该基因的选择性剪接会产生多种转录本变体。\[由RefSeq提供，2014年9月\]
+> 该基因编码的蛋白属于G蛋白偶联受体家族。该受体被鉴定为受EB病毒（EBV）诱导的基因，并被认为是EBV作用于B淋巴细胞的介导因子。该受体表达于多种淋巴组织，并可激活B淋巴细胞和T淋巴细胞。研究表明，它能够调控记忆T细胞向炎症组织的迁移，并促进树突状细胞成熟。据报道，趋化因子（C-C基序）配体19（CCL19/ECL）是该受体的特异性配体。该受体介导的信号可调节淋巴结内T细胞稳态，还可能参与T细胞的活化与极化以及慢性炎症的发病过程。该基因的选择性剪接可产生多种转录本变异体。\[由RefSeq提供，2014年9月\]
 
 > \[2\]
-> 该基因编码的蛋白是CD3-ε多肽，它与CD3-γ、CD3-δ和CD3-ζ以及T细胞受体α/β和γ/δ异二聚体共同形成T细胞受体-CD3复合物。该复合物在将抗原识别与多条细胞内信号转导通路耦联方面发挥重要作用。编码ε、γ和δ多肽的基因位于11号染色体上的同一基因簇中。ε多肽在T细胞发育中起关键作用。该基因缺陷会导致免疫缺陷。该基因还与女性I型糖尿病易感性相关。\[由RefSeq于2008年7月提供\]
+> 该基因编码的蛋白是CD3-ε多肽，它与CD3-γ、CD3-δ和CD3-ζ以及T细胞受体α/β和γ/δ异二聚体共同构成T细胞受体-CD3复合物。该复合物在将抗原识别与多条细胞内信号转导通路耦联方面发挥重要作用。编码ε、γ和δ多肽的基因位于11号染色体上的同一基因簇中。ε多肽在T细胞发育中起关键作用。该基因缺陷会导致免疫缺陷。该基因还与女性对I型糖尿病的易感性相关。\[由RefSeq提供，2008年7月\]
 
 ## :mag: Troubleshooting
 

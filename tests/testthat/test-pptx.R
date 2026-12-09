@@ -57,9 +57,9 @@ test_that("a segment count mismatch warns and falls back to one run", {
 
     expect_warning(
         translate_pptx(input, output, from = "en", to = "zh", engine = "dsk"),
-        "Segment count mismatch"
+        "Could not parse translated segments"
     )
     new_doc <- .unzip_slide(output)
     expect_equal(xml2::xml_text(xml2::xml_find_all(new_doc, ".//a:t")),
-                 c("你好", "", "你好"))
+                 c("Hello ", "world", "你好"))
 })

@@ -171,7 +171,8 @@ translate <- function(x, from = 'en', to = 'zh') {
            tencent    = tencent_translate(x,    from = from, to = to),
            chatglm    = chatglm_translate(x,    from = from, to = to),
            qwen       = qwen_translate(x,       from = from, to = to),
-           dsk        = dsk_translate(x,        from = from, to = to)
+           dsk        = dsk_translate(x,        from = from, to = to),
+           stop("Unknown translation source: ", src, call. = FALSE)
         )
 }
 
@@ -235,6 +236,10 @@ standardize_source <- function(source) {
     if (source == "deepseek") {
         source <- "dsk"
     }
+
+    if (source %in% c("glm", "zhipu")) {
+        source <- "chatglm"
+    }
     
     source <- match.arg(source, c("baidu", 
                                   "bing", 
@@ -253,27 +258,27 @@ standardize_source <- function(source) {
 .translate <- function(x, .fun, from = 'en', to = 'zh') {
     last_error <- NULL
     call_fun <- function() {
-        tryCatch(.fun(x, from = from, to = to),
-                 error = function(e) {
-                     last_error <<- conditionMessage(e)
-                     NULL
-                 })
+        last_error <<- NULL
+        tryCatch({
+            resp <- .fun(x, from = from, to = to)
+            get_translate_text(resp)
+        }, error = function(e) {
+            last_error <<- conditionMessage(e)
+            NULL
+        })
     }
 
-    resp <- call_fun()
-    res <- if (is.null(resp)) NULL else get_translate_text(resp)
+    res <- call_fun()
     invalid <- is.null(res) || length(res) == 0L || anyNA(res)
 
     cnt <- 1
     while (invalid && cnt < 5) {
         Sys.sleep(1)
-        resp <- call_fun()
-        res <- if (is.null(resp)) NULL else get_translate_text(resp)
+        res <- call_fun()
         invalid <- is.null(res) || length(res) == 0L || anyNA(res)
         cnt <- cnt + 1
     }
 
-    if (!invalid) last_error <- NULL
     if (!is.null(last_error)) warning(last_error, call. = FALSE)
 
     if (is.null(res) || length(res) == 0L) {

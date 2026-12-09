@@ -117,7 +117,7 @@ NULL
     info <- .fanyi_llm_spec(model)
 
     if (is.null(info)) {
-        if (!is.null(api_key)) {
+        if (.fanyi_valid_key(api_key)) {
             stop(paste0("`api_key` is not supported for raw provider:model IDs; ",
                         "set the provider's environment variable or pass a model object."),
                  call. = FALSE)
