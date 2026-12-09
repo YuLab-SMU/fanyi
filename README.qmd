@@ -248,8 +248,11 @@ aplot::plot_list(English = p, Chinese = p2,
 
 ### Gene information helpers
 
-```{r dict}
-ydict("cell", engine = "dsk")
+```{r dict, echo=FALSE, results='asis'}
+out <- capture.output(ydict("cell", engine = "dsk", format = "markdown"))
+cat("> **Output of `ydict(\"cell\", engine = \"dsk\")`**\n")
+cat("> \n")
+cat(paste0("> ", out, "\n"), sep = "")
 ```
 
 ```{r message=FALSE}

@@ -7,6 +7,9 @@
 ##'     Youdao translation API; anything else is passed to [chat_request()] as
 ##'     `model`, so it can be a built-in short name (`dsk`, `qwen`, `chatglm`),
 ##'     an aisdk `provider:model` ID, or a configured model object
+##' @param format output format. `"auto"` uses ANSI-formatted output in an
+##'     interactive session and Markdown otherwise; `"terminal"` and
+##'     `"markdown"` force one of the two.
 ##' @return interpretation from the chosen dictionary engine
 ##' @importFrom rlang as_name
 ##' @importFrom rlang enquo
@@ -24,7 +27,12 @@
 ##' ydict(!!rlang::sym(x))
 ##'
 ##' }
-ydict <- function(word, web = FALSE, engine = "dsk") {
+ydict <- function(word, web = FALSE, engine = "dsk",
+                  format = c("auto", "terminal", "markdown")) {
+    format <- match.arg(format)
+    if (identical(format, "auto")) {
+        format <- if (interactive()) "terminal" else "markdown"
+    }
     word <- rlang::as_name(rlang::enquo(word))
 
     if (identical(engine, "youdao")) {
@@ -35,14 +43,14 @@ ydict <- function(word, web = FALSE, engine = "dsk") {
         www <- yd_format_item("\tWeb: %s", url)
 
         y <- sprintf("\n%s\n\n%s\n\n", explain, www)
-        cat(y)
+        .ydict_render(y, format, markup = FALSE)
         if (web && !is.null(url)) {
             utils::browseURL(url)
         }
         invisible(x)
     } else {
         text <- .ydict_llm(word, engine = engine)
-        cat(text, "\n", sep = "")
+        .ydict_render(text, format, markup = TRUE)
 
         if (web) {
             url <- sprintf("https://dict.youdao.com/result?word=%s&lang=en",
@@ -71,6 +79,18 @@ ydict <- function(word, web = FALSE, engine = "dsk") {
     ), word)
 
     chat_request(prompt, model = engine, system = system, max_tokens = 1500)
+}
+
+.ydict_render <- function(text, format, markup = TRUE) {
+    if (identical(format, "markdown") || !isTRUE(markup)) {
+        cat(text, "\n", sep = "")
+        return(invisible(text))
+    }
+
+    out <- gsub("\\*\\*([^*]+)\\*\\*", "\033[1m\\1\033[0m", text)
+    out <- gsub("^([0-9]+\\. )", "  \\1", out)
+    cat(out, "\n", sep = "")
+    invisible(text)
 }
 
 yd_format_item <- function(format, item) {

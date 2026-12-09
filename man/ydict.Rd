@@ -4,7 +4,12 @@
 \alias{ydict}
 \title{ydict}
 \usage{
-ydict(word, web = FALSE, engine = "dsk")
+ydict(
+  word,
+  web = FALSE,
+  engine = "dsk",
+  format = c("auto", "terminal", "markdown")
+)
 }
 \arguments{
 \item{word}{word to check}
@@ -15,6 +20,10 @@ ydict(word, web = FALSE, engine = "dsk")
 Youdao translation API; anything else is passed to \code{\link[=chat_request]{chat_request()}} as
 \code{model}, so it can be a built-in short name (\code{dsk}, \code{qwen}, \code{chatglm}),
 an aisdk \code{provider:model} ID, or a configured model object}
+
+\item{format}{output format. \code{"auto"} uses ANSI-formatted output in an
+interactive session and Markdown otherwise; \code{"terminal"} and
+\code{"markdown"} force one of the two.}
 }
 \value{
 interpretation from the chosen dictionary engine
