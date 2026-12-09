@@ -64,7 +64,8 @@ ydict <- function(word, web = FALSE, engine = "dsk",
 .ydict_llm <- function(word, engine) {
     system <- paste0(
         "You are a careful bilingual lexicographer. Return only Markdown in ",
-        "Chinese with the exact sections below, no preamble and no extra sections."
+        "Chinese with the exact sections below, no preamble and no extra sections. ",
+        "Follow the line breaks exactly; never join numbered items onto one line."
     )
     prompt <- sprintf(paste0(
         "Dictionary entry for the English word '%s'.\n",
@@ -72,7 +73,8 @@ ydict <- function(word, web = FALSE, engine = "dsk",
         "**Word**\n",
         "**Pronunciation**: UK /.../; US /.../\n",
         "**Part of speech**\n",
-        "**Meanings**: numbered list; each item has a Chinese gloss and one short English example with Chinese translation.\n",
+        "**Meanings**: numbered list; put each item on its own line, starting with `1. `, `2. `, etc. Never put two items on one line.\n",
+        "Each item: Chinese gloss, then one short English example with Chinese translation.\n",
         "**Word forms**\n",
         "**Synonyms / Antonyms**\n",
         "If a field is uncertain, write \u672a\u63d0\u4f9b. Do not add other sections.\n"
@@ -82,7 +84,7 @@ ydict <- function(word, web = FALSE, engine = "dsk",
 }
 
 .ydict_listify <- function(text) {
-    gsub("[[:blank:]]+([0-9]+\\. )", "\n  \\1", text)
+    gsub("(?<=[[:space:][:punct:]])([0-9]+\\. )", "\n  \\1", text, perl = TRUE)
 }
 
 .ydict_render <- function(text, format, markup = TRUE) {
