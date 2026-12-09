@@ -199,22 +199,21 @@ text <- '我都不知道做人该怎么办，总之报纸写啥就信啥，电�
 translate(text, from='zh', to='en')
 ```
 
-> I honestly don’t know how one is supposed to live life—put simply, I
-> believe whatever the newspapers print and watch whatever the
-> television puts on.
+> I don’t even know how I should live my life—anyway, I believe whatever
+> the newspapers print and watch whatever the TV puts on.
 
 ``` r
 translate(text, from='zh', to='th')
 ```
 
-> ฉันไม่รู้เลยว่าควรใช้ชีวิตแบบไหนดี เอาเป็นว่า หนังสือพิมพ์เขียนอะไรก็เชื่อไปหมด
-> โทรทัศน์ฉายอะไรก็ดูไปหมด
+> ฉันไม่รู้เลยว่าควรใช้ชีวิตยังไง เอาเป็นว่า หนังสือพิมพ์เขียนอะไรก็เชื่อตามนั้น
+> ทีวีฉายอะไรก็ดูตามนั้น
 
 ``` r
 translate(text, from='zh', to='jp')
 ```
 
-> 私はもう、人としてどう振る舞えばいいのか分からない。とにかく、新聞に書いてあることなら何でも信じるし、テレビでやっていることなら何でも見る。
+> 「私はもう、人としてどう振る舞えばいいのか分からない。とにかく新聞に書いてあることは何でも信じるし、テレビでやっているものは何でも見る。」
 
 ``` r
 translate(text, from='zh', to='fra')
@@ -266,39 +265,33 @@ aplot::plot_list(English = p, Chinese = p2,
 
 ![](README_files/figure-commonmark/ggplot-fanyi-1.png)
 
-### Gene information helpers
+### Dictionary entry
 
-> **Output of `ydict("cell", engine = "dsk")`**
->
+`ydict("cell", engine = "dsk")`:
+
 > **Word** cell
 >
 > **Pronunciation**: UK /sel/; US /sel/
 >
-> **Part of speech** 名词（noun）
+> **Part of speech** noun (名词)
 >
-> **Meanings**
+> **Meanings**:
 >
-> 1.  生物细胞；The human body contains billions of cells.
->     人体包含数十亿个细胞。
+> 1.  细胞。The human body is made of cells. 人体由细胞组成。
 >
-> 2.  牢房；The prisoner was locked in a cell. 囚犯被锁在牢房里。
+> 2.  小房间；牢房。The prisoner was held in a small cell.
+>     囚犯被关在一间小牢房里。
 >
-> 3.  小房间（尤指修道院或监狱中的单人房）；The monk returned to his
->     cell. 修士回到他的小房间。
+> 3.  电池。This cell powers the remote control. 这个电池为遥控器供电。
 >
-> 4.  电池；This cell provides power for the device.
->     这个电池为设备供电。
->
-> 5.  秘密组织的小组；The police arrested a terrorist cell.
->     警方逮捕了一个恐怖组织小组。
->
-> 6.  表格中的单元格；Enter the total in the last cell.
->     在最后一个单元格中输入总数。
+> 4.  小组；基层组织。The group set up a local cell.
+>     该团体建立了一个地方基层组织。
 >
 > **Word forms** 复数：cells
 >
-> **Synonyms / Antonyms** 近义词：room, chamber,
-> cubicle（小房间）；unit（生物或组织单位）；battery（电池，视语境）；反义词：未提供
+> **Synonyms / Antonyms** 同义词：room, chamber, cubicle；反义词：未提供
+
+### Gene information helpers
 
 ``` r
 symbol <- c("CCR7", "CD3E")
@@ -366,10 +359,10 @@ translate(res$summary)
 ```
 
 > \[1\]
-> 该基因编码的蛋白质属于G蛋白偶联受体家族。该受体最初被鉴定为受EB病毒（EBV）诱导的基因，并被认为是EBV作用于B淋巴细胞的介导因子。该受体在多种淋巴组织中表达，并可激活B淋巴细胞和T淋巴细胞。已有研究表明，它可控制记忆T细胞向炎症组织的迁移，并刺激树突状细胞成熟。据报道，趋化因子（C-C基序）配体19（CCL19/ECL）是该受体的特异性配体。该受体介导的信号可调节淋巴结中的T细胞稳态，还可能在T细胞的活化和极化以及慢性炎症发病机制中发挥作用。该基因的选择性剪接可产生多种转录变体。\[由RefSeq于2014年9月提供\]
+> 该基因编码的蛋白质属于G蛋白偶联受体家族。该受体被鉴定为一种由EB病毒（EBV）诱导的基因，并被认为是EBV作用于B淋巴细胞的介导者。该受体在多种淋巴组织中表达，并可激活B淋巴细胞和T淋巴细胞。研究显示，它可调控记忆T细胞向炎症组织的迁移，并可刺激树突状细胞成熟。据报道，趋化因子（C-C基序）配体19（CCL19/ECL）是该受体的特异性配体。由该受体介导的信号可调节淋巴结中的T细胞稳态，并可能参与T细胞的活化和极化以及慢性炎症的发病机制。该基因的选择性剪接可产生多种转录本变体。\[由RefSeq提供，2014年9月\]
 
 > \[2\]
-> 该基因编码的蛋白是CD3-ε多肽，它与CD3-γ、CD3-δ、CD3-ζ以及T细胞受体α/β和γ/δ异二聚体共同组成T细胞受体-CD3复合物。该复合物在将抗原识别与多条细胞内信号转导通路偶联起来的过程中发挥着重要作用。编码ε、γ和δ多肽的基因位于11号染色体上的同一基因簇中。ε多肽在T细胞发育中起着关键作用。该基因缺陷会导致免疫缺陷。该基因还与女性对1型糖尿病的易感性有关。\[由RefSeq提供，2008年7月\]
+> 该基因编码的蛋白质是CD3-ε多肽，它与CD3-γ、CD3-δ和CD3-ζ以及T细胞受体α/β和γ/δ异二聚体共同构成T细胞受体-CD3复合物。该复合物在将抗原识别与多条细胞内信号转导通路偶联的过程中发挥重要作用。编码ε、γ和δ多肽的基因位于11号染色体上的同一基因簇中。ε多肽在T细胞发育中起着关键作用。该基因缺陷可导致免疫缺陷。该基因还与女性1型糖尿病的易感性相关。\[由RefSeq提供，2008年7月\]
 
 ## :mag: Troubleshooting
 

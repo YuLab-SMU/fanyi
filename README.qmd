@@ -253,14 +253,16 @@ aplot::plot_list(English = p, Chinese = p2,
                 Korean = p3, Arabic = p4, ncol=2)
 ```
 
-### Gene information helpers
+### Dictionary entry
+
+`ydict("cell", engine = "dsk")`:
 
 ```{r dict, echo=FALSE, results='asis'}
 out <- capture.output(ydict("cell", engine = "dsk", format = "markdown"))
-cat("> **Output of `ydict(\"cell\", engine = \"dsk\")`**\n")
-cat("> \n")
 cat(paste0("> ", out, "\n"), sep = "")
 ```
+
+### Gene information helpers
 
 ```{r message=FALSE}
 symbol <- c("CCR7", "CD3E")
