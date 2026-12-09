@@ -26,7 +26,7 @@ translate_pptx <- function(input, output = NULL, from = "en", to = "zh",
     tmp <- tempfile("fanyi-pptx-")
     dir.create(tmp)
     on.exit(unlink(tmp, recursive = TRUE), add = TRUE)
-    utils::unzip(input, exdir = tmp)
+    .ooxml_unzip(input, tmp)
 
     slide_dir <- file.path(tmp, "ppt", "slides")
     slide_files <- list.files(slide_dir, pattern = "^slide[0-9]+\\.xml$",

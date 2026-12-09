@@ -26,6 +26,7 @@
     text <- gsub("^```[A-Za-z]*\r?\n?", "", text)
     text <- gsub("\r?\n?```$", "", text)
     lines <- strsplit(text, "\n", fixed = TRUE)[[1]]
+    lines <- gsub("\r$", "", lines)
     lines <- lines[nzchar(trimws(lines))]
     if (length(lines) != n) return(NULL)
 
@@ -64,4 +65,14 @@
     unlink(output)
     utils::zip(output, rel_files)
     invisible(output)
+}
+
+.ooxml_unzip <- function(input, tmp) {
+    names <- utils::unzip(input, list = TRUE)$Name
+    unsafe <- grepl("(^|/)\\.\\.(/|$)|^/|^[A-Za-z]:", names)
+    if (any(unsafe)) {
+        stop("OOXML archive contains unsafe file paths", call. = FALSE)
+    }
+    utils::unzip(input, exdir = tmp)
+    invisible(TRUE)
 }

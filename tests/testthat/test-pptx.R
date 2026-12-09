@@ -44,3 +44,22 @@ test_that("translate_pptx translates slide text and keeps the XML shape", {
                  c("你好", "世界", "再见"))
     expect_true(.ooxml_assert_structure(orig_doc, new_doc, xml2::xml_ns(orig_doc), "a:t"))
 })
+
+test_that("a segment count mismatch warns and falls back to one run", {
+    input <- tempfile(fileext = ".pptx")
+    output <- tempfile(fileext = ".pptx")
+    .make_pptx(input)
+
+    local_mocked_bindings(
+        chat_request = function(x, model, ...) "1|你好",
+        .package = "fanyi"
+    )
+
+    expect_warning(
+        translate_pptx(input, output, from = "en", to = "zh", engine = "dsk"),
+        "Segment count mismatch"
+    )
+    new_doc <- .unzip_slide(output)
+    expect_equal(xml2::xml_text(xml2::xml_find_all(new_doc, ".//a:t")),
+                 c("你好", "", "你好"))
+})

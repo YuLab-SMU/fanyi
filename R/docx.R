@@ -27,7 +27,7 @@ translate_docx <- function(input, output = NULL, from = "en", to = "zh",
     tmp <- tempfile("fanyi-docx-")
     dir.create(tmp)
     on.exit(unlink(tmp, recursive = TRUE), add = TRUE)
-    utils::unzip(input, exdir = tmp)
+    .ooxml_unzip(input, tmp)
 
     doc_path <- file.path(tmp, "word", "document.xml")
     if (!file.exists(doc_path)) stop("Not a valid .docx: missing word/document.xml", call. = FALSE)
