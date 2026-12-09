@@ -1,5 +1,5 @@
 ---
-title: "`fanyi`: Translate Words or Sentences via Online Translators"
+title: "`fanyi`: Translate Text and Documents with Online Services and LLMs"
 format: 
   gfm:
     default-image-extension: ""
@@ -19,6 +19,20 @@ format:
 ```{r comment="", echo=FALSE, results='asis'}
 cat(packageDescription('fanyi')$Description)
 ```
+
+## :sparkles: Features
+
++ Translate words and sentences with online services or LLMs (DeepSeek by
+  default; also Qwen, ChatGLM, and any aisdk provider).
++ Chat with any LLM through `chat_request()` using a model ID, a
+  `provider:model` ID, or a configured model object.
++ Generate dictionary entries with `ydict()` using any LLM, or query Youdao.
++ Translate Word, PowerPoint and Markdown-family documents while preserving
+  structure: `translate_docx()`, `translate_pptx()`, `translate_md()`.
++ Translate ggplot axis labels with `translate_ggplot()`; translate in-plot
+  labels with `translate()` before mapping them to a layer.
++ Query gene information with `gene_summary()`, `search_gene()`,
+  `symbol2entrez()` and `name2sci()`.
 
 To cite fanyi in publications use:
 

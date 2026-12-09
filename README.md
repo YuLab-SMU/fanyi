@@ -1,4 +1,4 @@
-# `fanyi`: Translate Words or Sentences via Online Translators
+# `fanyi`: Translate Text and Documents with Online Services and LLMs
 
 
 <!-- README.md is generated from README.qmd. Please edit that file -->
@@ -8,17 +8,29 @@
 [![](https://cranlogs.r-pkg.org/badges/last-month/fanyi?color=green)](https://cran.r-project.org/package=fanyi)
 [![](https://cranlogs.r-pkg.org/badges/last-week/fanyi?color=green)](https://cran.r-project.org/package=fanyi)
 
-Useful functions to translate text for multiple languages using online
-translators. For example, by translating error messages and descriptive
-analysis results into a language familiar to the user, it enables a
-better understanding of the information, thereby reducing the barriers
-caused by language. It offers several helper functions to query gene
-information to help interpretation of interested genes (e.g., marker
-genes, differential expression genes), and provides utilities to
-translate ‘ggplot’ graphics. This package is not affiliated with any of
-the online translators. The developers do not take responsibility for
-the invoice it incurs when using this package, especially for exceeding
-the free quota.
+Translate words, sentences and documents through online translation
+services and large language models (LLMs). Includes a general LLM chat
+interface, a dictionary helper, format-preserving translation for Word,
+PowerPoint and Markdown-family documents, ggplot axis-label translation,
+and helpers for querying gene information. The package is not affiliated
+with any online translator; users are responsible for API costs,
+especially beyond free quotas.
+
+## :sparkles: Features
+
+- Translate words and sentences with online services or LLMs (DeepSeek
+  by default; also Qwen, ChatGLM, and any aisdk provider).
+- Chat with any LLM through `chat_request()` using a model ID, a
+  `provider:model` ID, or a configured model object.
+- Generate dictionary entries with `ydict()` using any LLM, or query
+  Youdao.
+- Translate Word, PowerPoint and Markdown-family documents while
+  preserving structure: `translate_docx()`, `translate_pptx()`,
+  `translate_md()`.
+- Translate ggplot axis labels with `translate_ggplot()`; translate
+  in-plot labels with `translate()` before mapping them to a layer.
+- Query gene information with `gene_summary()`, `search_gene()`,
+  `symbol2entrez()` and `name2sci()`.
 
 To cite fanyi in publications use:
 
@@ -178,30 +190,29 @@ text <- '我都不知道做人该怎么办，总之报纸写啥就信啥，电�
 translate(text, from='zh', to='en')
 ```
 
-> I don’t even know how to go about being a person anymore—in short, I
-> believe whatever the newspapers print and watch whatever the TV puts
-> on.
+> I don’t even know how one is supposed to live—anyway, whatever the
+> newspapers write, I believe, and whatever the TV shows, I watch.
 
 ``` r
 translate(text, from='zh', to='th')
 ```
 
-> ฉันเองก็ไม่รู้ว่าจะใช้ชีวิตยังไงดี เอาเป็นว่า หนังสือพิมพ์เขียนอะไรก็เชื่อไปหมด
-> ทีวีฉายอะไรก็ดูไปหมด
+> ฉันไม่รู้เลยว่าการเป็นคนมันควรทำตัวยังไง เอาเป็นว่า หนังสือพิมพ์เขียนอะไรก็เชื่ออย่างนั้น
+> โทรทัศน์ฉายอะไรฉันก็ดูอย่างนั้น
 
 ``` r
 translate(text, from='zh', to='jp')
 ```
 
-> 人としてどう生きればいいのかすら分からない。とにかく、新聞に書いてあることは何でも信じるし、テレビでやっているものは何でも見てしまう。
+> 私はもう、人としてどうやって生きていけばいいのか分からない。とにかく、新聞に書いてあることは何でも信じるし、テレビでやっていることは何でも見る。
 
 ``` r
 translate(text, from='zh', to='fra')
 ```
 
-> Je ne sais même plus comment me comporter dans la vie ; en somme, je
-> crois tout ce que racontent les journaux et je regarde tout ce que
-> diffuse la télévision.
+> Je ne sais même plus comment me conduire dans la vie ; bref, je crois
+> tout ce que les journaux écrivent et je regarde tout ce que la
+> télévision diffuse.
 
 ### ggplot2 graphics
 
@@ -257,10 +268,20 @@ ydict("cell", engine = "dsk")
     **Pronunciation**: UK /sel/; US /sel/
 
     **Part of speech**
-    noun
+    名词 (noun)
 
-    **Meanings**: 
-    1. **细胞**（生物体的基本结构单位）：*The microscope revealed a
+    **Meanings**
+    1. **细胞**：The cell divides quickly. 这个细胞分裂得很快。
+    2. **牢房**：He was kept in a cell. 他被关在一间牢房里。
+    3. **小房间**：She waited in a small cell. 她在一间小房间里等候。
+    4. **电池**：The cell needs replacing. 这块电池需要更换。
+    5. **小组；单元**：The group formed a cell. 该组织形成了一个小组。
+
+    **Word forms**
+    复数：cells；无其他常见词形变化。
+
+    **Synonyms / Antonyms**
+    近义词：chamber、room、unit；反义词：未提供。
 
 ``` r
 symbol <- c("CCR7", "CD3E")
@@ -290,7 +311,7 @@ d
 ```
 
                                                 desc                     desc2
-    1                 C-C motif chemokine receptor 7      C-C基序趋化因子受体7
+    1                 C-C motif chemokine receptor 7          C-C趋化因子受体7
     2 CD3 epsilon subunit of T-cell receptor complex T细胞受体复合物的CD3ε亚基
 
 ``` r
@@ -328,10 +349,10 @@ translate(res$summary)
 ```
 
 > \[1\]
-> 该基因编码的蛋白属于G蛋白偶联受体家族。该受体被鉴定为受EB病毒（EBV）诱导的基因，并被认为是EBV作用于B淋巴细胞的介导因子。该受体表达于多种淋巴组织，并可激活B淋巴细胞和T淋巴细胞。研究表明，它能够调控记忆T细胞向炎症组织的迁移，并促进树突状细胞成熟。据报道，趋化因子（C-C基序）配体19（CCL19/ECL）是该受体的特异性配体。该受体介导的信号可调节淋巴结内T细胞稳态，还可能参与T细胞的活化与极化以及慢性炎症的发病过程。该基因的选择性剪接可产生多种转录本变异体。\[由RefSeq提供，2014年9月\]
+> 该基因编码的蛋白是G蛋白偶联受体家族的一员。该受体被鉴定为一种由EB病毒（EBV）诱导的基因，并被认为是EBV作用于B淋巴细胞的介导因子。该受体在多种淋巴组织中表达，并可激活B淋巴细胞和T淋巴细胞。研究表明，它能够调控记忆T细胞向炎症组织的迁移，并促进树突状细胞成熟。据报道，趋化因子（C-C基序）配体19（CCL19/ECL）是该受体的特异性配体。由该受体介导的信号可调节淋巴结内的T细胞稳态，也可能参与T细胞的活化与极化以及慢性炎症的发病机制。该基因的可变剪接会产生多种转录变异体。\[由RefSeq提供，2014年9月\]
 
 > \[2\]
-> 该基因编码的蛋白是CD3-ε多肽，它与CD3-γ、CD3-δ和CD3-ζ以及T细胞受体α/β和γ/δ异二聚体共同构成T细胞受体-CD3复合物。该复合物在将抗原识别与多条细胞内信号转导通路耦联方面发挥重要作用。编码ε、γ和δ多肽的基因位于11号染色体上的同一基因簇中。ε多肽在T细胞发育中起关键作用。该基因缺陷会导致免疫缺陷。该基因还与女性对I型糖尿病的易感性相关。\[由RefSeq提供，2008年7月\]
+> 该基因编码的蛋白是CD3-ε多肽，它与CD3-γ、CD3-δ、CD3-ζ以及T细胞受体α/β和γ/δ异二聚体共同构成T细胞受体-CD3复合物。该复合物在将抗原识别与多条细胞内信号转导通路偶联起来的过程中发挥重要作用。编码ε、γ和δ多肽的基因位于11号染色体上的同一基因簇中。ε多肽在T细胞发育中起着关键作用。该基因缺陷会导致免疫缺陷。该基因还与女性1型糖尿病的易感性相关。\[由RefSeq于2008年7月提供\]
 
 ## :mag: Troubleshooting
 

@@ -1,5 +1,5 @@
 Package: fanyi
-Title: Translate Words or Sentences via Online Translators
+Title: Translate Text and Documents with Online Services and LLMs
 Version: 0.1.2
 Authors@R: c(
        person("Guangchuang", "Yu", 
@@ -16,12 +16,12 @@ Authors@R: c(
               role = "ctb"
        )       
   )
-Description: Useful functions to translate text for multiple languages using online translators. 
-    For example, by translating error messages and descriptive analysis results into a language familiar
-    to the user, it enables a better understanding of the information, thereby reducing the barriers caused by language.
-    It offers several helper functions to query gene information to help interpretation of interested genes (e.g., marker genes, differential expression genes),
-    and provides utilities to translate 'ggplot' graphics. This package is not affiliated with any of the online translators. 
-    The developers do not take responsibility for the invoice it incurs when using this package, especially for exceeding the free quota.
+Description: Translate words, sentences and documents through online translation
+    services and large language models (LLMs). Includes a general LLM chat interface,
+    a dictionary helper, format-preserving translation for Word, PowerPoint and
+    Markdown-family documents, ggplot axis-label translation, and helpers for
+    querying gene information. The package is not affiliated with any online
+    translator; users are responsible for API costs, especially beyond free quotas.
 Depends:
   R (>= 4.2.0)
 Imports:
