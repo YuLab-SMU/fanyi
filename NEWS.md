@@ -1,6 +1,10 @@
+# fanyi 0.1.2.002
+
++ add `ydict()` LLM engines (2026-12-09, Wed)
++ add format-preserving `translate_docx()`, `translate_pptx()` and `translate_md()` (2026-12-09, Wed)
+
 # fanyi 0.1.2
 
-+ add `ydict()` LLM engines and format-preserving `translate_docx()`, `translate_pptx()` and `translate_md()` (2026-12-09, Wed)
 + pre-release audit fixes: current `chat_request()` defaults and short names, safe key handling, Youdao/Volcengine request fields, Baidu vectorization, Caiyun extraction, `.search_gene()` error path, HTTPS endpoints, the citation year, and retry-with-warning for translation request errors (2026-12-08, Tue)
 + use DeepSeek (`dsk`) as the default translation source; large-context LLM calls make the classic per-request QPS/character concerns much less relevant (2026-12-08, Tue)
 + treat `NA` translation results as failures in `.translate()` (retry, then empty string) so `translate_ggplot()` no longer produces an extra missing break (2026-12-08, Tue)

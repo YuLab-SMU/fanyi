@@ -1,6 +1,6 @@
 Package: fanyi
 Title: Translate Text and Documents with Online Services and LLMs
-Version: 0.1.2
+Version: 0.1.2.002
 Authors@R: c(
        person("Guangchuang", "Yu", 
               email = "guangchuangyu@gmail.com", 
