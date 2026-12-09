@@ -9,10 +9,10 @@ format:
 
 
 
-`r badger::badge_cran_release('fanyi', color='green')`
-`r badger::badge_cran_download('fanyi', type='grand-total', color='green')`
-`r badger::badge_cran_download('fanyi', type='last-month', color='green')`
-`r badger::badge_cran_download('fanyi', type='last-week', color='green')`
+[![](https://www.r-pkg.org/badges/version/fanyi?color=green)](https://cran.r-project.org/package=fanyi)
+[![](https://cranlogs.r-pkg.org/badges/grand-total/fanyi?color=green)](https://cran.r-project.org/package=fanyi)
+[![](https://cranlogs.r-pkg.org/badges/last-month/fanyi?color=green)](https://cran.r-project.org/package=fanyi)
+[![](https://cranlogs.r-pkg.org/badges/last-week/fanyi?color=green)](https://cran.r-project.org/package=fanyi)
 
 
 
@@ -132,7 +132,8 @@ environment variable or pass a configured model object.
 + `name2sci()` maps common species names to scientific names.
 + `fanyi_has_appkey()` checks whether a source has been configured.
 + `translate_ggplot()` translates axis labels of a ggplot graph (example below).
-+ `ydict()` queries words from the Youdao dictionary.
++ `translate_docx()` / `translate_pptx()` translate Word / PowerPoint text while preserving the document structure.
++ `ydict()` asks any LLM supported by `chat_request()` to generate a dictionary entry (default `engine = "dsk"`; also `"qwen3.8-flash"` etc.), or uses Youdao with `engine = "youdao"`.
 
 ## :ideograph_advantage: Examples
 
@@ -233,7 +234,7 @@ aplot::plot_list(English = p, Chinese = p2,
 ### Gene information helpers
 
 ```{r dict}
-ydict("cell")
+ydict("cell", engine = "dsk")
 ```
 
 ```{r message=FALSE}

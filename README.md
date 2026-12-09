@@ -26,8 +26,8 @@ To cite fanyi in publications use:
   Q Wang<sup>\*</sup>, **G Yu**<sup>\*</sup>. [Reducing language
   barriers, promoting information absorption, and communication using
   *fanyi*](https://journals.lww.com/cmj/fulltext/2024/08200/reducing_language_barriers,_promoting_information.7.aspx).
-  ***Chinese Medical Journal***. 2024, 137(16):1950-1956.
-  [doi: 10.1097/CM9.0000000000003242](https://doi.org/10.1097/CM9.0000000000003242).
+  ***Chinese Medical Journal***. 2024, 137(16):1950-1956. [doi:
+  10.1097/CM9.0000000000003242](https://doi.org/10.1097/CM9.0000000000003242).
 
 ## :writing_hand: Authors
 
@@ -56,13 +56,14 @@ yulab.utils::install_zip_gh("YuLab-SMU/fanyi")
 
 ### Choosing a source
 
-The default source is `dsk` (DeepSeek). Use `set_translate_source()` to change
-the default translator used by `translate()`, or call a specific function such
-as `baidu_translate()` or `dsk_translate()`. Source aliases are accepted:
-`deepseek` → `dsk`, and `volc` / `huoshan` / `bytedance` → `volcengine`.
+The default source is `dsk` (DeepSeek). Use `set_translate_source()` to
+change the default translator used by `translate()`, or call a specific
+function such as `baidu_translate()` or `dsk_translate()`. Source
+aliases are accepted: `deepseek` → `dsk`, and `volc` / `huoshan` /
+`bytedance` → `volcengine`.
 
 | `source` | Type | Credentials | Where to get them |
-|---|---|---|---|
+|----|----|----|----|
 | `baidu` | translation API | `appid` + `key` | <https://fanyi-api.baidu.com/manage/developer> |
 | `bing` | Azure Translator | `key` + `region` | <https://portal.azure.com/> |
 | `youdao` | 有道智云 | `appid` + `key` | <https://ai.youdao.com/> |
@@ -83,70 +84,81 @@ set_translate_option(source = "<source>", appid = "<appid>", key = "<key>")
 
 Provider-specific notes:
 
-+ **baidu**: enable `通用文本翻译API` on the developer console.
-+ **bing**: `region` comes from your Azure resource; the free tier requires a
-  visa/master card at signup (no charge below 2M characters/month).
-+ **youdao**: use the `应用ID` as `appid` and `应用秘钥` as `key`; optionally pass
-  a `user_dict` ID from a `术语表` for domain terms.
-+ **volcengine**: use a sub-account with `TranslateFullAccess` and
+- **baidu**: enable `通用文本翻译API` on the developer console.
+- **bing**: `region` comes from your Azure resource; the free tier
+  requires a visa/master card at signup (no charge below 2M
+  characters/month).
+- **youdao**: use the `应用ID` as `appid` and `应用秘钥` as `key`;
+  optionally pass a `user_dict` ID from a `术语表` for domain terms.
+- **volcengine**: use a sub-account with `TranslateFullAccess` and
   `I18nTranslateFullAccess` granted; its AK/SK go to `appid`/`key`.
-+ **caiyun**: `from` accepts `zh`/`en`/`ja`/`auto` (default `auto`), `to` accepts
-  `en`/`ja`/`zh`.
-+ **tencent**: use a sub-account with `QcloudTMTFullAccess`; SecretId → `appid`,
-  SecretKey → `key`.
-+ **chatglm / dsk / qwen**: only `key` is needed; see model aliases below.
+- **caiyun**: `from` accepts `zh`/`en`/`ja`/`auto` (default `auto`),
+  `to` accepts `en`/`ja`/`zh`.
+- **tencent**: use a sub-account with `QcloudTMTFullAccess`; SecretId →
+  `appid`, SecretKey → `key`.
+- **chatglm / dsk / qwen**: only `key` is needed; see model aliases
+  below.
 
 ### Model aliases for LLM sources
 
-`user_model` in `set_translate_option()` accepts these short aliases; raw model
-IDs are also passed through unchanged.
+`user_model` in `set_translate_option()` accepts these short aliases;
+raw model IDs are also passed through unchanged.
 
-| source | alias | model ID |
-|---|---|---|
-| `dsk` | `default`, `flash`, `dsk_chat`, `dsk_code` | `deepseek-flash` |
-| `dsk` | `pro` | `deepseek-v4-pro` |
-| `qwen` | `default`, `flash`, `turbo` | `qwen3.8-flash` |
-| `qwen` | `plus` | `qwen3.7-plus` |
-| `qwen` | `max` | `qwen3.8-max` |
-| `chatglm` | `default`, `flash` | `glm-4.7-flash` |
-| `chatglm` | `v53` | `glm-5.3-flash` |
-| `chatglm` | `pro` | `glm-5.4` |
+| source    | alias                                      | model ID          |
+|-----------|--------------------------------------------|-------------------|
+| `dsk`     | `default`, `flash`, `dsk_chat`, `dsk_code` | `deepseek-flash`  |
+| `dsk`     | `pro`                                      | `deepseek-v4-pro` |
+| `qwen`    | `default`, `flash`, `turbo`                | `qwen3.8-flash`   |
+| `qwen`    | `plus`                                     | `qwen3.7-plus`    |
+| `qwen`    | `max`                                      | `qwen3.8-max`     |
+| `chatglm` | `default`, `flash`                         | `glm-4.7-flash`   |
+| `chatglm` | `v53`                                      | `glm-5.3-flash`   |
+| `chatglm` | `pro`                                      | `glm-5.4`         |
 
-The retired `deepseek-chat` / `deepseek-coder` and GLM-4 series are no longer
-current; update old configurations.
+The retired `deepseek-chat` / `deepseek-coder` and GLM-4 series are no
+longer current; update old configurations.
 
 ### LLM chat with aisdk
 
-`chat_request()` is the general LLM entry point. It accepts an aisdk language
-model object, a `provider:model` ID (e.g., `openai:gpt-4o-mini`), or a model ID
-from the table above; `dsk_translate()`, `qwen_translate()` and
-`chatglm_translate()` are thin wrappers around it.
+`chat_request()` is the general LLM entry point. It accepts an aisdk
+language model object, a `provider:model` ID (e.g.,
+`openai:gpt-4o-mini`), or a model ID from the table above;
+`dsk_translate()`, `qwen_translate()` and `chatglm_translate()` are thin
+wrappers around it.
 
-Key resolution order for the built-in sources: explicit `api_key` argument →
-`set_translate_option()` → environment variable (`DEEPSEEK_API_KEY`,
-`DASHSCOPE_API_KEY`, `ZHIPU_API_KEY`; ChatGLM expects the `id.secret` form and
-signs the JWT locally). For a raw `provider:model` ID, set the provider's
-environment variable or pass a configured model object.
+Key resolution order for the built-in sources: explicit `api_key`
+argument → `set_translate_option()` → environment variable
+(`DEEPSEEK_API_KEY`, `DASHSCOPE_API_KEY`, `ZHIPU_API_KEY`; ChatGLM
+expects the `id.secret` form and signs the JWT locally). For a raw
+`provider:model` ID, set the provider’s environment variable or pass a
+configured model object.
 
 ### Helper functions
 
-+ `gene_summary()` retrieves gene information from NCBI.
-+ `search_gene()` / `symbol2entrez()` map gene symbols to Entrez IDs.
-+ `name2sci()` maps common species names to scientific names.
-+ `fanyi_has_appkey()` checks whether a source has been configured.
-+ `translate_ggplot()` translates axis labels of a ggplot graph (example below).
-+ `ydict()` queries words from the Youdao dictionary.
+- `gene_summary()` retrieves gene information from NCBI.
+- `search_gene()` / `symbol2entrez()` map gene symbols to Entrez IDs.
+- `name2sci()` maps common species names to scientific names.
+- `fanyi_has_appkey()` checks whether a source has been configured.
+- `translate_ggplot()` translates axis labels of a ggplot graph (example
+  below).
+- `translate_docx()` / `translate_pptx()` translate Word / PowerPoint text
+  while preserving the document structure.
+- `ydict()` asks any LLM supported by `chat_request()` to generate a
+  dictionary entry (default `engine = "dsk"`; also `"qwen3.8-flash"` etc.),
+  or uses Youdao with `engine = "youdao"`.
 
 ## :ideograph_advantage: Examples
 
-Language codes for the LLM sources are listed in `.lang_map()` (e.g. `en`, `zh`,
-`ja`/`jp`, `fr`/`fra`, `ko`/`kr`/`kor`, `th`, `ar`/`ara`, and many more); unknown
-codes are passed through as written. The text examples below use `th`, `fra`,
-`kor` and `ara` with the default LLM source; non-LLM engines use each provider's
-own language codes.
+Language codes for the LLM sources are listed in `.lang_map()`
+(e.g. `en`, `zh`, `ja`/`jp`, `fr`/`fra`, `ko`/`kr`/`kor`, `th`,
+`ar`/`ara`, and many more); unknown codes are passed through as written.
+The text examples below use `th`, `fra`, `kor` and `ara` with the
+default LLM source; non-LLM engines use each provider’s own language
+codes.
 
-These examples additionally require `DOSE`, `enrichplot`, `clusterProfiler`,
-`org.Hs.eg.db` and `aplot`; they are not hard dependencies of fanyi.
+These examples additionally require `DOSE`, `enrichplot`,
+`clusterProfiler`, `org.Hs.eg.db` and `aplot`; they are not hard
+dependencies of fanyi.
 
 ### Text translation
 
@@ -164,36 +176,39 @@ text <- '我都不知道做人该怎么办，总之报纸写啥就信啥，电�
 translate(text, from='zh', to='en')
 ```
 
-> I don’t even know what to do as a person. Anyway, I believe whatever
-> is written in the newspaper and watch whatever is shown on TV.
+> I don’t even know how I’m supposed to conduct myself anymore—in short,
+> I believe whatever the newspapers say and watch whatever the TV puts
+> on.
 
 ``` r
 translate(text, from='zh', to='th')
 ```
 
-> ผมไม่รู้ว่าการเป็นมนุษย์ควรทําอย่างไร สรุปแล้วหนังสือพิมพ์เขียนอะไรก็เชื่ออย่างนั้น
-> ทีวีเล่นอะไรก็อ่านอย่างนั้น
+> ไม่รู้เลยเหมือนกันว่าคนเราควรใช้ชีวิตกันยังไง เอาเป็นว่า หนังสือพิมพ์เขียนอะไรก็เชื่อไปหมด
+> ทีวีฉายอะไรก็ดูไปหมด
 
 ``` r
 translate(text, from='zh', to='jp')
 ```
 
-> 私は人間としてどうすればいいのか分からないが、とにかく新聞は何を書いても何を信じても、テレビは何を演じても私は何を見てもいい。
+> 人としてどう振る舞えばいいのかすら分からない。とにかく、新聞に書いてあることは何でも信じるし、テレビでやっていることは何でも見る。
 
 ``` r
 translate(text, from='zh', to='fra')
 ```
 
-> Je ne sais pas quoi faire en tant que personne, je crois ce que les
-> journaux écrivent, je regarde ce que la télévision fait.
+> Je ne sais même plus comment vivre ; enfin, je crois tout ce que
+> racontent les journaux et je regarde tout ce que diffuse la
+> télévision.
 
 ### ggplot2 graphics
 
-`translate_ggplot(plot, axis = "xy")` translates **axis labels only** (`axis`
-can be `"x"`, `"y"` or `"xy"`); duplicate translations get the original label
-appended in parentheses, and factor levels are preserved. Text drawn inside
-the plot (e.g. a `geom_text()` label) is not an axis label — translate those
-strings with `translate()` first and map the translated vector to the layer:
+`translate_ggplot(plot, axis = "xy")` translates **axis labels only**
+(`axis` can be `"x"`, `"y"` or `"xy"`); duplicate translations get the
+original label appended in parentheses, and factor levels are preserved.
+Text drawn inside the plot (e.g. a `geom_text()` label) is not an axis
+label — translate those strings with `translate()` first and map the
+translated vector to the layer:
 
 ``` r
 library(ggplot2)
@@ -213,6 +228,11 @@ library(enrichplot)
 data(geneList)
 de <- names(geneList)[1:200]
 x <- enrichDO(de)
+```
+
+    HDO.sqlite is outdated. Call `set_auto_update(TRUE)` to update.
+
+``` r
 p <- dotplot(x)
 p2 <- translate_ggplot(p, axis='y')
 p3 <- translate_ggplot(p, axis='y', to='kor')
@@ -226,13 +246,30 @@ aplot::plot_list(English = p, Chinese = p2,
 ### Gene information helpers
 
 ``` r
-ydict("cell")
+ydict("cell", engine = "dsk")
 ```
 
+    **Word**
+    cell
 
-        Explains: 细胞
+    **Pronunciation**: UK /sel/; US /sel/
 
-        Web: https://m.youdao.com/m/result?lang=en&word=cell
+    **Part of speech**
+    名词（noun）
+
+    **Meanings**:
+    1. 细胞：The human body is made of cells. 人体由细胞构成。
+    2. 小房间；牢房：The prisoner was locked in a cell. 囚犯被锁在牢房里。
+    3. 电池：This flashlight needs a new cell. 这个手电筒需要一节新电池。
+    4. 小组；秘密支部：The spy was part of a secret cell. 这名间谍属于一个秘密小组。
+    5. 蜂巢的巢室：Each cell holds a developing bee. 每个巢室孕育一只发育中的蜜蜂。
+    6. 手机（美式非正式，cell phone 的简称）：Call me on my cell. 打我的手机。
+
+    **Word forms**
+    复数：cells
+
+    **Synonyms / Antonyms**
+    近义词：chamber、room、cubicle、unit（视语境而定）；反义词：未提供
 
 ``` r
 symbol <- c("CCR7", "CD3E")
@@ -261,9 +298,9 @@ d <- data.frame(desc=res$description,
 d
 ```
 
-                                            desc                   desc2
-    1                 C-C motif chemokine receptor 7    C-C基序趋化因子受体7
-    2 CD3 epsilon subunit of T-cell receptor complex T细胞受体复合物CD3ε亚基
+                                                desc                     desc2
+    1                 C-C motif chemokine receptor 7      C-C基序趋化因子受体7
+    2 CD3 epsilon subunit of T-cell receptor complex T细胞受体复合物的CD3ε亚基
 
 ``` r
 res$summary
@@ -300,19 +337,22 @@ translate(res$summary)
 ```
 
 > \[1\]
-> 该基因编码的蛋白质是G蛋白偶联受体家族的成员。该受体被鉴定为由爱泼斯坦-巴尔病毒（EBV）诱导的基因，被认为是EBV对B淋巴细胞影响的介质。这种受体在各种淋巴组织中表达，并激活B和T淋巴细胞。它已被证明可以控制记忆T细胞向炎症组织的迁移，并刺激树突细胞成熟。趋化因子（C-C基序）配体19（CCL19/ECL）已被报道为该受体的特异性配体。由该受体介导的信号调节淋巴结中的T细胞稳态，也可能在T细胞的活化和极化以及慢性炎症发病机制中发挥作用。该基因的选择性剪接导致多种转录变体。【由RefSeq提供，2014年9月】
+> 该基因编码的蛋白是G蛋白偶联受体家族的一员。该受体被鉴定为一种由EB病毒（EBV）诱导产生的基因，并被认为是EBV作用于B淋巴细胞的介导因子。该受体在多种淋巴组织中表达，并可激活B淋巴细胞和T淋巴细胞。研究表明，它能够调控记忆性T细胞向炎症组织的迁移，并可促进树突状细胞成熟。据报道，趋化因子（C-C基序）配体19（CCL19/ECL）是该受体的特异性配体。由该受体介导的信号可调节淋巴结内T细胞的稳态，还可能参与T细胞的激活与极化，以及慢性炎症的发病机制。该基因的选择性剪接会产生多种转录本变体。\[由RefSeq提供，2014年9月\]
 
 > \[2\]
-> 该基因编码的蛋白质是CD3ε多肽，它与CD3γ、δ和ζ以及T细胞受体α/β和γ/δ异二聚体一起形成T细胞受体-CD3复合物。该复合物在将抗原识别与几种细胞内信号转导通路偶联方面起着重要作用。编码ε、γ和δ多肽的基因位于11号染色体上的同一簇中。ε多肽在T细胞发育中起着至关重要的作用。这种基因的缺陷会导致免疫缺陷。该基因也与女性患I型糖尿病的易感性有关。【由RefSeq提供，2008年7月】
+> 该基因编码的蛋白是CD3-ε多肽，它与CD3-γ、CD3-δ和CD3-ζ以及T细胞受体α/β和γ/δ异二聚体共同形成T细胞受体-CD3复合物。该复合物在将抗原识别与多条细胞内信号转导通路耦联方面发挥重要作用。编码ε、γ和δ多肽的基因位于11号染色体上的同一基因簇中。ε多肽在T细胞发育中起关键作用。该基因缺陷会导致免疫缺陷。该基因还与女性I型糖尿病易感性相关。\[由RefSeq于2008年7月提供\]
 
 ## :mag: Troubleshooting
 
-+ "API key ... is missing": configure it with `set_translate_option()` or set
-  the provider's environment variable; the old setting takes precedence.
-+ Empty or odd output after upgrading: switch away from retired model IDs
-  (`deepseek-chat`, `qwen-turbo`, `glm-4`) using the alias table above.
-+ Translation fails only for a language code: check `.lang_map()` for LLM
-  sources, or the provider's language list for classic translation engines.
+- “API key … is missing”: configure it with `set_translate_option()` or
+  set the provider’s environment variable; the old setting takes
+  precedence.
+- Empty or odd output after upgrading: switch away from retired model
+  IDs (`deepseek-chat`, `qwen-turbo`, `glm-4`) using the alias table
+  above.
+- Translation fails only for a language code: check `.lang_map()` for
+  LLM sources, or the provider’s language list for classic translation
+  engines.
 
 ## :book: Documents
 

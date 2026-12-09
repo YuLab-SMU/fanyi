@@ -35,6 +35,7 @@ Imports:
   rlang,
   utils,
   uuid,
+  xml2,
   yulab.utils (>= 0.1.6)
 Suggests:
   ggplot2,

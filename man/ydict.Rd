@@ -4,23 +4,30 @@
 \alias{ydict}
 \title{ydict}
 \usage{
-ydict(word, web = FALSE)
+ydict(word, web = FALSE, engine = "dsk")
 }
 \arguments{
 \item{word}{word to check}
 
 \item{web}{whether open youdao dict in web browser}
+
+\item{engine}{dictionary source; defaults to \code{"dsk"}. \code{"youdao"} uses the
+Youdao translation API; anything else is passed to \code{\link[=chat_request]{chat_request()}} as
+\code{model}, so it can be a built-in short name (\code{dsk}, \code{qwen}, \code{chatglm}),
+an aisdk \code{provider:model} ID, or a configured model object}
 }
 \value{
-interpretation from youdao dictionary
+interpretation from the chosen dictionary engine
 }
 \description{
 check English word in Youdao dictionary
 }
 \examples{
 \dontrun{
-ydict('panda') 
+ydict('panda')
 ydict(tiger) # unquoted word is supported
+ydict('panda', engine = 'dsk')
+ydict('panda', engine = 'qwen3.8-flash')
 
 # if using a word stored in a variable
 #
