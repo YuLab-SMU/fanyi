@@ -56,6 +56,10 @@ Translate query sentences
 }
 \details{
 This function use online translator API (one of Baidu, bing, youdao, volcengine, caiyun, tencent and LLM) to translate query sentences
+
+Within one call, repeated non-empty strings in a plain character vector
+share the first non-empty translation. This also applies to LLMs, which
+may otherwise produce different translations for the same text.
 }
 \examples{
 \dontshow{if (fanyi_has_appkey('baidu')) withAutoprint(\{ # examplesIf}

@@ -44,3 +44,36 @@ test_that("persistent NA becomes an empty string, not a missing ggplot level", {
     expect_false(anyNA(levels(p2$data$gene)))
     expect_equal(length(levels(p2$data$gene)), 3L)
 })
+
+test_that("successful translations are reused only within one call", {
+    requests <- character()
+    mock <- function(x, from, to) {
+        requests <<- c(requests, unname(x))
+        structure(paste(from, to, x), class = "qwen")
+    }
+    x <- c(first = "a", second = "b", third = "a")
+    expect_identical(vectorize_translator(x, mock), c("en zh a", "en zh b", "en zh a"))
+    expect_identical(requests, c("a", "b"))
+    expect_identical(vectorize_translator("a", mock, to = "fr"), "en fr a")
+    expect_identical(requests, c("a", "b", "a"))
+})
+
+test_that("an empty result allows a later occurrence to succeed", {
+    calls <- 0L
+    mock <- function(x, ...) {
+        calls <<- calls + 1L
+        structure(if (calls == 1L) "" else "ok", class = "qwen")
+    }
+    expect_identical(vectorize_translator(rep("a", 3), mock), c("", "ok", "ok"))
+    expect_identical(calls, 2L)
+})
+
+test_that("missing and empty inputs still reach the provider", {
+    calls <- 0L
+    mock <- function(x, ...) {
+        calls <<- calls + 1L
+        structure(as.character(calls), class = "qwen")
+    }
+    x <- rep(c(NA_character_, "", "text"), 2)
+    expect_identical(vectorize_translator(x, mock), c("1", "2", "3", "4", "5", "3"))
+})

@@ -144,6 +144,10 @@ fanyi_has_appkey <- function(source) {
 #' Translate query sentences
 #' 
 #' This function use online translator API (one of Baidu, bing, youdao, volcengine, caiyun, tencent and LLM) to translate query sentences
+#'
+#' Within one call, repeated non-empty strings in a plain character vector
+#' share the first non-empty translation. This also applies to LLMs, which
+#' may otherwise produce different translations for the same text.
 #' @title translate
 #' @rdname translate
 #' @param x query sentences
@@ -217,8 +221,22 @@ translate_ggplot <- function(plot, axis = "xy", from="en", to="zh") {
 vectorize_translator <- function(x, .fun, from = 'en', to = 'zh') {
 
     res <- character(length(x))
+    reuse <- is.character(x) && !is.object(x) && anyDuplicated(x) > 0L
+    if (reuse) {
+        key <- match(x, x)
+        cache <- character(length(x))
+    }
+
     for (i in seq_along(x)) {
-        res[i] <- .translate(x[i], .fun = .fun, from = from, to = to)
+        if (reuse && nzchar(cache[key[i]])) {
+            res[i] <- cache[key[i]]
+        } else {
+            res[i] <- .translate(x[i], .fun = .fun, from = from, to = to)
+            # Leave missing inputs and empty results eligible for another attempt.
+            if (reuse && !is.na(x[i]) && nzchar(x[i]) && nzchar(res[i])) {
+                cache[key[i]] <- res[i]
+            }
+        }
     }
 
     if (length(res) > 0L && all(res == "")) {
